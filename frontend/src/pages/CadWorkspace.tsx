@@ -308,8 +308,10 @@ export default function CadWorkspace({ platformView = false }: { platformView?: 
     setGateAccepted(true);
   };
 
+  // theme-scope-dark: the drafting canvas is dark (user-set canvasBgColor), so
+  // the chrome floating over it keeps the dark palette even in Light theme.
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950 font-sans text-slate-100 overflow-hidden">
+    <div className="theme-scope-dark fixed inset-0 z-50 bg-slate-950 font-sans text-slate-100 overflow-hidden">
 
       {/* Edge-to-edge canvas (bottom layer) */}
       <ErrorBoundary label="CAD Canvas">

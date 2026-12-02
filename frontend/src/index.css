@@ -36,10 +36,10 @@ body {
 }
 
 @utility glass-panel {
-  background-color: rgba(15, 23, 42, 0.6);
+  background-color: var(--glass-bg);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(30, 41, 59, 0.5);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
 
 @utility premium-gradient-text {
@@ -57,17 +57,221 @@ body {
      --accent-rgb so a member's personal accent never recolours these. */
   --accent-glow-strong-rgb: 16 185 129;
   --density-scale: 1;
+  /* Glass surface — Midnight (the default) values; each theme re-points them. */
+  --glass-bg: rgba(15, 23, 42, 0.6);
+  --glass-border: rgba(30, 41, 59, 0.5);
+  --glass-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
 }
 
+/* The whole UI is written against Tailwind's slate scale (~2,300 class usages),
+   which v4 compiles to `var(--color-slate-N)`. A theme is therefore just a
+   re-pointing of that scale on <html> — no component changes.
+
+   Midnight (default) — the stock deep-navy slate scale, untouched.
+   Dark               — a lifted, neutral graphite: same structure, no blue cast.
+   Light              — the scale fully inverted (surfaces light, text dark). */
+
+.theme-dark {
+  --color-slate-950: #17181b;
+  --color-slate-900: #1f2024;
+  --color-slate-850: #26272c;
+  --color-slate-800: #2f3136;
+  --color-slate-700: #42454c;
+  --color-slate-600: #5d616a;
+  --color-slate-500: #8a8f99;
+  --color-slate-400: #a9adb5;
+  --color-slate-300: #cfd2d7;
+  --color-slate-200: #e4e5e8;
+  --color-slate-100: #f1f2f3;
+  --glass-bg: rgba(31, 32, 36, 0.7);
+  --glass-border: rgba(66, 69, 76, 0.5);
+  --glass-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+}
+
+.theme-dark ::-webkit-scrollbar-thumb { background-color: #42454c; }
+.theme-dark ::-webkit-scrollbar-thumb:hover { background-color: #5d616a; }
+
 .theme-light {
-  --color-slate-950: #f8fafc;
-  --color-slate-900: #f1f5f9;
+  /* Surfaces: page < panel(white) ; cards/inputs/borders step darker. */
+  --color-slate-950: #f1f5f9;
+  --color-slate-900: #ffffff;
+  --color-slate-850: #f8fafc;
+  --color-slate-800: #e2e8f0;
+  --color-slate-700: #cbd5e1;
+  /* Text: every step clears 4.5:1 on white. */
+  --color-slate-600: #64748b;
+  --color-slate-500: #475569;
+  --color-slate-400: #334155;
+  --color-slate-300: #1e293b;
+  --color-slate-200: #0f172a;
+  --color-slate-100: #0b1220;
+  --color-slate-50: #020617;
+
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(203, 213, 225, 0.9);
+  --glass-shadow: 0 12px 32px -14px rgba(15, 23, 42, 0.22);
+
+  /* Pale accent shades (200/300/400) are tuned to glow on a dark shell and wash
+     out on white. Re-point them to the matching deep shade. `!important` so the
+     emerald rows also outrank a tenant palette's inline variables — they resolve
+     to that tenant's own 700/800/900, so branding is preserved. */
+  --color-emerald-400: var(--color-emerald-700, #047857) !important;
+  --color-emerald-300: var(--color-emerald-800, #065f46) !important;
+  --color-emerald-200: var(--color-emerald-900, #064e3b) !important;
+  /* 50/100 shades are only ever used as near-white TEXT on tinted chips. */
+  --color-emerald-50: var(--color-emerald-950, #022c22) !important;
+  --color-sky-50: #082f49;
+  --color-sky-100: #0c4a6e;
+  --color-red-50: #7f1d1d;
+  --color-violet-50: #4c1d95;
+  --color-teal-50: #134e4a;
+  --color-amber-50: #78350f;
+  --color-amber-100: #78350f;
+  --color-hvac-400: #0369a1;
+  --color-hvac-300: #075985;
+  --color-amber-400: #b45309;
+  --color-amber-300: #92400e;
+  --color-amber-200: #78350f;
+  --color-yellow-400: #a16207;
+  --color-yellow-300: #854d0e;
+  --color-orange-400: #c2410c;
+  --color-orange-300: #9a3412;
+  --color-red-400: #b91c1c;
+  --color-red-300: #991b1b;
+  --color-red-200: #7f1d1d;
+  --color-rose-400: #be123c;
+  --color-rose-300: #9f1239;
+  --color-pink-400: #be185d;
+  --color-sky-400: #0369a1;
+  --color-sky-300: #075985;
+  --color-sky-200: #0c4a6e;
+  --color-cyan-400: #0e7490;
+  --color-cyan-300: #155e75;
+  --color-teal-400: #0f766e;
+  --color-blue-400: #1d4ed8;
+  --color-violet-400: #6d28d9;
+  --color-violet-300: #5b21b6;
+  --color-purple-400: #7e22ce;
 }
 
 .theme-light body,
 .theme-light .glass-panel {
   color: #0f172a;
 }
+
+/* `text-white` means "primary text on the dark shell" in ~290 places; on a
+   light shell that is near-black ink. It stays white only where the element
+   itself carries a solid colour fill (filled buttons, gradient avatars). */
+.theme-light .text-white:not(.theme-scope-dark *),
+.theme-light .hover\:text-white:hover:not(.theme-scope-dark *),
+.theme-light .group:hover .group-hover\:text-white:not(.theme-scope-dark *) {
+  color: #0b1220;
+}
+.theme-light :is(
+  .bg-emerald-500, .bg-emerald-600, .bg-emerald-700,
+  .bg-red-500, .bg-red-600, .bg-red-700,
+  .bg-rose-500, .bg-rose-600,
+  .bg-amber-600, .bg-amber-700, .bg-orange-600,
+  .bg-sky-500, .bg-sky-600, .bg-blue-500, .bg-blue-600,
+  .bg-violet-500, .bg-violet-600, .bg-indigo-500, .bg-indigo-600,
+  .bg-hvac-500, .bg-hvac-600,
+  [class*="bg-gradient-to-"], [class*="bg-linear-to-"]
+).text-white:not(.theme-scope-dark *) {
+  color: #ffffff;
+}
+
+/* `text-slate-950` is only ever ink on a bright fill (emerald / cyan / white
+   buttons) — it must not invert with the scale. */
+.theme-light .text-slate-950:not(.theme-scope-dark *) {
+  color: #020617;
+}
+/* …except the "light pill" CTA (bg-slate-100 text-slate-950), whose fill DOES
+   invert to near-black: give it white ink and a sane hover. */
+.theme-light .bg-slate-100.text-slate-950:not(.theme-scope-dark *) {
+  color: #ffffff;
+}
+.theme-light .bg-slate-100.hover\:bg-white:hover:not(.theme-scope-dark *) {
+  background-color: #1e293b;
+}
+/* Filled-accent hover lightens toward 400, which is re-pointed dark above;
+   keep it a lighter tint of the (possibly tenant-branded) 500 instead. */
+.theme-light .hover\:bg-emerald-400:hover:not(.theme-scope-dark *) {
+  background-color: color-mix(in oklab, var(--color-emerald-500) 82%, white);
+}
+
+/* The few 500-shade accent TEXT usages (500 itself stays bright for fills). */
+.theme-light :is(.text-emerald-500, .text-emerald-500\/70):not(.theme-scope-dark *) {
+  color: var(--color-emerald-400);
+}
+.theme-light :is(.text-amber-500\/80, .text-amber-500\/60):not(.theme-scope-dark *) {
+  color: var(--color-amber-400);
+}
+
+/* ── Dark island inside the Light theme ───────────────────────────────────
+   The CAD workspace draws on a dark canvas whose colour the user owns, so its
+   floating chrome must stay dark-on-dark. `.theme-scope-dark` restores the
+   Midnight values for everything Light re-pointed above. Accent 50–400 are
+   rebuilt as tints of the live 500 so a tenant palette still carries through. */
+.theme-light .theme-scope-dark {
+  color: #f1f5f9;
+  --color-slate-950: #020617;
+  --color-slate-900: #0f172a;
+  --color-slate-850: #151f32;
+  --color-slate-800: #1e293b;
+  --color-slate-700: #334155;
+  --color-slate-600: #475569;
+  --color-slate-500: #64748b;
+  --color-slate-400: #94a3b8;
+  --color-slate-300: #cbd5e1;
+  --color-slate-200: #e2e8f0;
+  --color-slate-100: #f1f5f9;
+  --color-slate-50: #f8fafc;
+  --glass-bg: rgba(15, 23, 42, 0.6);
+  --glass-border: rgba(30, 41, 59, 0.5);
+  --glass-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  --color-emerald-400: color-mix(in oklab, var(--color-emerald-500) 72%, white) !important;
+  --color-emerald-300: color-mix(in oklab, var(--color-emerald-500) 48%, white) !important;
+  --color-emerald-200: color-mix(in oklab, var(--color-emerald-500) 30%, white) !important;
+  --color-emerald-50: color-mix(in oklab, var(--color-emerald-500) 8%, white) !important;
+  --color-sky-50: #f0f9ff;
+  --color-sky-100: #e0f2fe;
+  --color-red-50: #fef2f2;
+  --color-violet-50: #f5f3ff;
+  --color-teal-50: #f0fdfa;
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-hvac-400: #38bdf8;
+  --color-hvac-300: #7dd3fc;
+  --color-amber-400: #fbbf24;
+  --color-amber-300: #fcd34d;
+  --color-amber-200: #fde68a;
+  --color-yellow-400: #facc15;
+  --color-yellow-300: #fde047;
+  --color-orange-400: #fb923c;
+  --color-orange-300: #fdba74;
+  --color-red-400: #f87171;
+  --color-red-300: #fca5a5;
+  --color-red-200: #fecaca;
+  --color-rose-400: #fb7185;
+  --color-rose-300: #fda4af;
+  --color-pink-400: #f472b6;
+  --color-sky-400: #38bdf8;
+  --color-sky-300: #7dd3fc;
+  --color-sky-200: #bae6fd;
+  --color-cyan-400: #22d3ee;
+  --color-cyan-300: #67e8f9;
+  --color-teal-400: #2dd4bf;
+  --color-blue-400: #60a5fa;
+  --color-violet-400: #a78bfa;
+  --color-violet-300: #c4b5fd;
+  --color-purple-400: #c084fc;
+}
+.theme-light .theme-scope-dark .glass-panel {
+  color: inherit;
+}
+
+.theme-light ::-webkit-scrollbar-thumb { background-color: #cbd5e1; }
+.theme-light ::-webkit-scrollbar-thumb:hover { background-color: #94a3b8; }
 
 /* ── Reduced Motion ─────────────────────────────────────────────────────── */
 .reduce-motion,
@@ -131,20 +335,22 @@ body {
   --contrast-boost: 1;
 }
 
+/* Scale-relative (not fixed RGB) so the boost follows the active theme —
+   fixed light greys made high contrast LESS readable on the light shell. */
 .a11y-high-contrast .text-slate-400 {
-  color: rgb(203 213 225) !important; /* slate-300 */
+  color: var(--color-slate-300) !important;
 }
 
 .a11y-high-contrast .text-slate-500 {
-  color: rgb(203 213 225) !important;
+  color: var(--color-slate-300) !important;
 }
 
 .a11y-high-contrast .text-slate-600 {
-  color: rgb(148 163 184) !important; /* slate-400 */
+  color: var(--color-slate-400) !important;
 }
 
 .a11y-high-contrast .border-slate-800\/60 {
-  border-color: rgb(100 116 139) !important; /* slate-500 */
+  border-color: var(--color-slate-500) !important;
 }
 
 .a11y-high-contrast .bg-slate-800\/50 {
