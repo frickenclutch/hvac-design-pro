@@ -227,11 +227,35 @@ const defaults: UserPreferences = {
  *  only" filter can compare each live pref against its shipped default. */
 export { defaults as preferenceDefaults };
 
+/** Device-level hint: the theme last painted on this machine. Not user data —
+ *  it only lets the pre-paint script in index.html and the signed-out pages
+ *  keep the look the last session used instead of flashing Midnight. */
+const BOOT_THEME_KEY = 'hvac_boot_theme';
+const THEMES: readonly ThemeMode[] = ['dark', 'midnight', 'light'];
+
+function bootTheme(): ThemeMode | null {
+  try {
+    const t = localStorage.getItem(BOOT_THEME_KEY);
+    return THEMES.includes(t as ThemeMode) ? (t as ThemeMode) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Defaults for someone with nothing stored. A signed-out visitor keeps the
+ *  device's last theme; a signed-in user with no saved preferences gets the
+ *  shipped defaults. */
+function fallbackPrefs(): UserPreferences {
+  const guest = scopedKey(STORAGE_KEY) === STORAGE_KEY;
+  const hint = guest ? bootTheme() : null;
+  return hint ? { ...defaults, theme: hint } : defaults;
+}
+
 function load(): UserPreferences {
   migrateUnscopedOrphan();
   try {
     const raw = localStorage.getItem(scopedKey(STORAGE_KEY));
-    if (!raw) return defaults;
+    if (!raw) return fallbackPrefs();
     const parsed = JSON.parse(raw);
     // Deep-merge panelSizes so new fields (e.g. toolboxPos) get defaults
     const panelSizes = { ...DEFAULT_PANEL_SIZES, ...(parsed.panelSizes ?? {}) };
@@ -375,8 +399,19 @@ function applyTheme(prefs: UserPreferences) {
   root.style.setProperty('--density-scale', densityScale[prefs.density]);
 
   // Theme class
+  const theme: ThemeMode = THEMES.includes(prefs.theme) ? prefs.theme : defaults.theme;
   root.classList.remove('theme-dark', 'theme-midnight', 'theme-light');
-  root.classList.add(`theme-${prefs.theme}`);
+  root.classList.add(`theme-${theme}`);
+
+  // Browser / PWA chrome follows the page colour of the active theme (the
+  // static value in index.html is only the pre-boot default).
+  // On a CAD route <body> is a dark island even in Light, so the chrome follows
+  // the island, not the theme. (The boot hint below always stores the theme.)
+  const island = document.body?.classList.contains('theme-scope-dark');
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', island ? THEME_PAGE_COLOR.midnight : THEME_PAGE_COLOR[theme]);
+  try { localStorage.setItem(BOOT_THEME_KEY, theme); } catch { /* quota — degrade silently */ }
 
   // Metal finish — drives the portal-plate tint + engraved-ink CSS variables
   // (see index.css [data-metal="…"]). Text ink is contrast-picked per finish.
@@ -389,6 +424,13 @@ function applyTheme(prefs: UserPreferences) {
     root.classList.remove('reduce-motion');
   }
 }
+
+/** Page background per theme — mirrors --color-slate-950 in index.css. */
+const THEME_PAGE_COLOR: Record<ThemeMode, string> = {
+  midnight: '#020617',
+  dark: '#17181b',
+  light: '#f1f5f9',
+};
 
 interface PreferencesStore extends UserPreferences {
   update: (patch: Partial<UserPreferences>) => void;
@@ -415,6 +457,17 @@ export const usePreferencesStore = create<PreferencesStore>((set) => {
       }),
   };
 });
+
+/** Preferences are stored per user (`{userId}__hvac_preferences`) but this
+ *  store is created once, at module load. Without a re-read, whoever signs in
+ *  during the session keeps wearing the previous key's theme, density and
+ *  accent until a hard reload. Called by the branding store's auth
+ *  subscription whenever the signed-in user changes. Nothing is persisted. */
+export function reloadPreferencesForCurrentUser() {
+  const next = load();
+  usePreferencesStore.setState(next);
+  applyTheme(next);
+}
 
 /** Re-assert the current preferences on <html>. Called by the branding store
  *  after it applies or removes a tenant palette. */

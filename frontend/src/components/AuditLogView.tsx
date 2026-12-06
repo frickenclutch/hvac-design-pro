@@ -187,7 +187,7 @@ export default function AuditLogView({ scope, initialFilters, showOrgFilter, com
         <span>{visible.length} event{visible.length === 1 ? '' : 's'}</span>
         {scope === 'platform' && <span className="text-amber-400">Cross-tenant view (L0)</span>}
         {scope === 'tenant' && <span>Your organisation only</span>}
-        {nextCursor && <span className="text-slate-600">More available — click "Load more" below</span>}
+        {nextCursor && <span className="text-slate-500">More available — click "Load more" below</span>}
       </div>
 
       {/* Event rows */}
@@ -271,7 +271,7 @@ function EventRow({ event: e, expanded, onToggle, scope, compact }: EventRowProp
                 ? <>on <span className="text-slate-300">{e.entity.type}</span></>
                 : null}
             {e.entity.id && (
-              <span className="text-slate-600 font-mono ml-1">#{e.entity.id.slice(0, 8)}</span>
+              <span className="text-slate-500 font-mono ml-1">#{e.entity.id.slice(0, 8)}</span>
             )}
             {scope === 'platform' && e.actor.orgName && (
               <span className="text-slate-500 ml-2">{e.actor.orgName}</span>
@@ -287,7 +287,7 @@ function EventRow({ event: e, expanded, onToggle, scope, compact }: EventRowProp
             <span className="text-xs text-slate-500" title={e.createdAt as string}>{time}</span>
             <span className={`text-[10px] font-mono ${statusColor}`}>
               {e.method} {e.statusCode ?? '?'}
-              {e.durationMs != null && <span className="text-slate-600 ml-1">{e.durationMs}ms</span>}
+              {e.durationMs != null && <span className="text-slate-500 ml-1">{e.durationMs}ms</span>}
             </span>
           </div>
         )}
@@ -380,7 +380,7 @@ function EventDetail({ event: e, scope }: { event: AuditEvent; scope: 'tenant' |
 function Field({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-[10px] uppercase tracking-wide text-slate-600">{label}</span>
+      <span className="text-[10px] uppercase tracking-wide text-slate-500">{label}</span>
       <span className={`text-slate-300 truncate ${mono ? 'font-mono' : ''}`} title={value}>
         {value || '—'}
       </span>

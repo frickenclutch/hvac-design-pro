@@ -361,7 +361,7 @@ export default function HelpCenter({ isOpen, onClose }: { isOpen: boolean; onClo
 
       {/* Footer */}
       <div className="px-4 py-2.5 border-t border-slate-800 bg-slate-900/50 flex-shrink-0">
-        <p className="text-[10px] text-slate-600 text-center font-medium">
+        <p className="text-[10px] text-slate-500 text-center font-medium">
           {product} CAD Workspace — Press <kbd className="text-emerald-500/70 font-mono">ESC</kbd> to return to Select at any time
         </p>
       </div>

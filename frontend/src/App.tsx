@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, lazy, Suspense, Fragment } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, lazy, Suspense, Fragment } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Link, useLocation, useNavigate } from 'react-router-dom';
 import { Home, Settings, Users, LogOut, Thermometer, PenTool, Menu, X, Search, BookOpen, GitBranch, Sun, Globe, ShieldCheck, Activity, PackageCheck, FileText } from 'lucide-react';
 import LandingPage from './pages/LandingPage';
@@ -41,7 +41,7 @@ const AuditLogPage = lazy(() => import('./pages/AuditLogPage'));
 const Mason = lazy(() => import('./components/Mason'));
 import type { MasonContext } from './components/Mason';
 import { useAuthStore } from './features/auth/store/useAuthStore';
-import { usePreferencesStore } from './stores/usePreferencesStore';
+import { usePreferencesStore, reapplyTheme } from './stores/usePreferencesStore';
 import { useAccessPolicyStore } from './stores/useAccessPolicyStore';
 import { useNotificationStore } from './stores/useNotificationStore';
 import { useBrandingStore, orgLogoUrl, PLATFORM_NAME } from './stores/useBrandingStore';
@@ -69,6 +69,11 @@ import NotificationCenter from './components/NotificationCenter';
 import SpotlightSearch, { SpotlightTrigger } from './features/spotlight/SpotlightSearch';
 import SkipLinks from './components/accessibility/SkipLinks';
 import A11yProvider from './components/accessibility/A11yProvider';
+
+// The CAD workspace routes, matched exactly. A loose `includes('/cad')` also
+// matched /permits/<id> and /community/<id> whenever the id began with "cad".
+const CAD_ROUTE_RE = /^\/cad\/?$|^\/(?:platform\/)?project\/[^/]+\/cad\/?$/i;
+const isCadPath = (pathname: string) => CAD_ROUTE_RE.test(pathname);
 
 function App() {
   return (
@@ -258,7 +263,22 @@ function AppLayout() {
   };
 
   // CAD workspace is full-screen — no sidebar
-  const isCadRoute = location.pathname.includes('/cad');
+  const isCadRoute = isCadPath(location.pathname);
+  // The CAD workspace is a dark island even in the Light theme (its canvas
+  // colour is the user's). Scope <body> too, so everything that floats over the
+  // canvas from OUTSIDE the workspace root — Mason, banners, toasts, portalled
+  // menus — is dark-on-dark with it instead of a light panel on a dark canvas.
+  // Layout effect: the class must change in the same commit as the route swap,
+  // or the next page paints one frame in the wrong palette. reapplyTheme keeps
+  // the browser / PWA chrome colour in step with the island.
+  useLayoutEffect(() => {
+    document.body.classList.toggle('theme-scope-dark', isCadRoute);
+    reapplyTheme();
+    return () => {
+      document.body.classList.remove('theme-scope-dark');
+      reapplyTheme();
+    };
+  }, [isCadRoute]);
   const showSidebar = isAuthenticated && !isCadRoute;
 
   // Public pages that need full-page scroll (not locked in app shell)
@@ -375,7 +395,7 @@ function AppLayout() {
                 <span className="font-medium text-sm flex-1">Search</span>
               )}
               {!sidebarCollapsed && (
-                <kbd className="text-[10px] text-slate-600 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 font-mono">
+                <kbd className="text-[10px] text-slate-400 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 font-mono">
                   ⌘K
                 </kbd>
               )}
@@ -416,7 +436,7 @@ function AppLayout() {
       )}
 
       {/* Main Content Area */}
-      <main id="main-content" role="main" className={`flex-1 relative overflow-y-auto ${isPublicScrollPage ? '' : 'md:overflow-hidden'} bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black`}>
+      <main id="main-content" role="main" className={`flex-1 relative overflow-y-auto ${isPublicScrollPage ? '' : 'md:overflow-hidden'} bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950`}>
         <ErrorBoundary label="Application" fullPage key={location.pathname}>
         <Suspense fallback={<div className="flex items-center justify-center h-full"><div className="w-8 h-8 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" /></div>}>
         <Routes>
@@ -478,7 +498,7 @@ function AppLayout() {
 /** Route → Mason knowledge context. Calculator/CAD routes tailor his answers;
  *  everywhere else he's the general help + feedback assistant. */
 function masonContextForPath(pathname: string): MasonContext {
-  if (pathname.includes('/cad')) return 'cad';
+  if (isCadPath(pathname)) return 'cad';
   if (pathname.startsWith('/calculator')) return 'manualj';
   if (pathname.startsWith('/manual-d')) return 'manual-d';
   if (pathname.startsWith('/manual-s')) return 'manual-s';

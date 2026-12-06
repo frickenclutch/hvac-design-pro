@@ -196,7 +196,7 @@ export default function AdminPage() {
                     <ShieldCheck className="w-7 h-7 text-amber-400" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-amber-400/80">Platform · L0</p>
+                    <p className="text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-amber-500/80">Platform · L0</p>
                     <h1 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">Platform Admin</h1>
                     <p className="text-xs sm:text-sm text-slate-400 truncate">
                       Signed in as <span className="text-amber-300 font-mono">{user.email}</span>
@@ -301,7 +301,7 @@ function RefreshControl({
     // Opaque near-black panel so the control reads on the hero regardless of its
     // backdrop — matches the Permits queue RefreshControl (slate-950 is darker
     // than any metal finish, so the cluster always separates).
-    <div className="flex items-center gap-2.5 shrink-0 rounded-xl bg-slate-950/95 border border-white/10 pl-3 pr-1.5 py-1 shadow-[0_3px_12px_rgba(0,0,0,0.6)]">
+    <div className="flex items-center gap-2.5 shrink-0 rounded-xl bg-slate-950/95 border border-slate-700/60 pl-3 pr-1.5 py-1 shadow-[0_3px_12px_rgba(0,0,0,0.6)]">
       <span className="hidden sm:flex items-center gap-1.5 text-[10px] font-mono text-slate-300" title="When the monitored panels last pulled fresh data">
         <Clock className="w-3 h-3" /> updated {ago}
       </span>
@@ -451,7 +451,7 @@ function AdminArrangeRail({ categories, hidden, defaultOrder, onChange }: {
 
       {hiddenIds.length > 0 && (
         <>
-          <div className="mt-2 mb-0.5 px-1 text-[9px] font-mono font-bold uppercase tracking-widest text-slate-600 select-none">Hidden</div>
+          <div className="mt-2 mb-0.5 px-1 text-[9px] font-mono font-bold uppercase tracking-widest text-slate-500 select-none">Hidden</div>
           {hiddenIds.map((id) => {
             const c = meta.get(id);
             if (!c) return null;
@@ -599,7 +599,7 @@ function TenantUsagePanel() {
       {state.status === 'error' && <ErrorBlock message={state.message} />}
       {state.status === 'ok' && (
         rows.length === 0 ? (
-          <p className="text-xs text-slate-600 italic">No tenants yet.</p>
+          <p className="text-xs text-slate-500 italic">No tenants yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
@@ -621,21 +621,21 @@ function TenantUsagePanel() {
                     <tr key={t.org_id} className="border-b border-slate-800/30 hover:bg-slate-800/20">
                       <td className="py-1.5 pr-2">
                         <div className="font-semibold text-slate-200 truncate max-w-[160px]">{t.org_name}</div>
-                        <div className="text-[9px] text-slate-600">{t.plan} · {t.billing_status}</div>
+                        <div className="text-[9px] text-slate-500">{t.plan} · {t.billing_status}</div>
                       </td>
                       <td className="py-1.5 px-2 text-right tabular-nums">
                         <span className={t.ai_calls ? 'text-amber-300' : 'text-slate-600'}>{t.ai_calls || '—'}</span>
-                        {t.ai_calls_30d > 0 && <span className="text-[9px] text-slate-600"> {t.ai_calls_30d}/30d</span>}
+                        {t.ai_calls_30d > 0 && <span className="text-[9px] text-slate-500"> {t.ai_calls_30d}/30d</span>}
                       </td>
                       <td className="py-1.5 px-2 text-right tabular-nums">
                         <span className={tok ? 'text-amber-300' : 'text-slate-600'}>{tok ? fmtTokens(tok) : '—'}</span>
                       </td>
                       <td className="py-1.5 px-2 text-right tabular-nums">
                         <span className={t.storage_bytes ? 'text-amber-300' : 'text-slate-600'}>{t.storage_bytes ? fmtBytes(t.storage_bytes) : '—'}</span>
-                        {t.storage_files > 0 && <span className="text-[9px] text-slate-600"> {t.storage_files}f</span>}
+                        {t.storage_files > 0 && <span className="text-[9px] text-slate-500"> {t.storage_files}f</span>}
                       </td>
                       <td className="py-1.5 px-2 text-right tabular-nums text-slate-300">
-                        {t.calcs || '—'}{t.calcs_30d > 0 && <span className="text-[9px] text-slate-600"> {t.calcs_30d}/30d</span>}
+                        {t.calcs || '—'}{t.calcs_30d > 0 && <span className="text-[9px] text-slate-500"> {t.calcs_30d}/30d</span>}
                       </td>
                       <td className="py-1.5 px-2 text-right tabular-nums text-slate-400">{t.seats}</td>
                       <td className="py-1.5 px-2 text-right tabular-nums text-slate-400">{t.projects}</td>
@@ -648,7 +648,7 @@ function TenantUsagePanel() {
         )
       )}
 
-      <p className="text-[10px] text-slate-600 mt-2 leading-relaxed">
+      <p className="text-[10px] text-slate-500 mt-2 leading-relaxed">
         <span className="text-amber-400">●</span> Cost-bearing: <strong>AI</strong> = Claude vision blueprint extractions (Anthropic input+output tokens) · <strong>Storage</strong> = R2 file uploads. Calcs = saved Manual J/D/S runs (plan-metered). Seats / projects / drawings are activity, not direct marginal cost.
       </p>
     </div>
@@ -663,7 +663,7 @@ function UsageTh({ label, k, sortKey, sortDir, onSort, right, cost }: {
   return (
     <th
       onClick={() => onSort(k)}
-      className={`py-1.5 ${right ? 'px-2 text-right' : 'pr-2 text-left'} text-[10px] uppercase tracking-wider font-bold cursor-pointer select-none whitespace-nowrap hover:text-slate-200 ${active ? 'text-slate-200' : cost ? 'text-amber-400/70' : 'text-slate-500'}`}
+      className={`py-1.5 ${right ? 'px-2 text-right' : 'pr-2 text-left'} text-[10px] uppercase tracking-wider font-bold cursor-pointer select-none whitespace-nowrap hover:text-slate-200 ${active ? 'text-slate-200' : cost ? 'text-amber-500/80' : 'text-slate-500'}`}
     >
       <span className="inline-flex items-center gap-0.5">
         {cost && <span className="text-amber-400">●</span>}
@@ -924,7 +924,7 @@ function CutoverReadinessPanel({
           <span className="text-[10px] text-slate-500 font-mono">{fail} fail total</span>
         </div>
         {causes.length === 0 ? (
-          <span className="text-xs text-emerald-400/80 italic">
+          <span className="text-xs text-emerald-500 italic">
             No shadow-run failures — engine threw on nothing.
           </span>
         ) : (
@@ -1119,7 +1119,7 @@ function CalcTelemetryCards({
               <span className="text-slate-500">p99</span>
               <span className="text-slate-300 font-mono">{fmtMs(duration.p99)}</span>
             </div>
-            <div className="flex justify-between text-[9px] text-slate-600 border-t border-slate-800/60 pt-0.5 mt-1">
+            <div className="flex justify-between text-[9px] text-slate-500 border-t border-slate-800/60 pt-0.5 mt-1">
               <span>SLO p95 ≤ 1000 ms</span>
               <span>n = {duration.sample_size ?? 0}</span>
             </div>
@@ -1146,7 +1146,7 @@ function EngineVersionTable({ rows }: { rows: Array<{ engine_version: string; ca
         Engine versions in production
       </div>
       {rows.length === 0 ? (
-        <span className="text-xs text-slate-600 italic">No persisted calculations yet — telemetry begins as users save.</span>
+        <span className="text-xs text-slate-500 italic">No persisted calculations yet — telemetry begins as users save.</span>
       ) : (
         <div className="space-y-1">
           {rows.map((r, i) => (
@@ -1225,7 +1225,7 @@ function OrgsSection() {
                   >
                     <td className="px-3 py-2 font-semibold text-white">
                       {org.name}
-                      <div className="text-[10px] text-slate-600 font-mono">{org.slug}</div>
+                      <div className="text-[10px] text-slate-500 font-mono">{org.slug}</div>
                     </td>
                     <td className="px-3 py-2 text-slate-400">{org.org_type}</td>
                     <td className="px-3 py-2 text-slate-400">{org.plan}</td>
@@ -1361,7 +1361,7 @@ function OrgDetailPanel({ id, onClose }: { id: string; onClose: () => void }) {
 
           <h5 className="text-xs uppercase tracking-wider text-slate-500 font-bold mb-2 flex items-center gap-2">
             <span>Members ({state.data.users.length})</span>
-            <span className="text-[10px] text-slate-600 font-normal normal-case tracking-normal">
+            <span className="text-[10px] text-slate-500 font-normal normal-case tracking-normal">
               · L0 actions log to audit feed with platform_action=1
             </span>
           </h5>
@@ -1630,7 +1630,7 @@ function FeedbackSection() {
           )}
 
           {state.data.nextCursor && (
-            <p className="text-[10px] text-slate-600 mt-3 text-center">Showing the {state.data.feedback.length} most recent — narrow with the filters to see older items.</p>
+            <p className="text-[10px] text-slate-500 mt-3 text-center">Showing the {state.data.feedback.length} most recent — narrow with the filters to see older items.</p>
           )}
           <RawJsonDrawer payload={state.data} />
         </>
@@ -1697,7 +1697,7 @@ function FeedbackDetailPanel({ id, currentStatus, onStatusChanged }: {
                       <img src={a.dataUrl} alt={a.filename} className="w-full h-28 object-cover" />
                     </a>
                   ) : (
-                    <div className="h-28 flex items-center justify-center text-center text-[10px] text-slate-600 p-2">
+                    <div className="h-28 flex items-center justify-center text-center text-[10px] text-slate-500 p-2">
                       {a.filename}<br />(archived — open in R2)
                     </div>
                   )}
@@ -1707,7 +1707,7 @@ function FeedbackDetailPanel({ id, currentStatus, onStatusChanged }: {
             </div>
           )}
 
-          <p className="text-[10px] text-slate-600 font-mono break-words">
+          <p className="text-[10px] text-slate-500 font-mono break-words">
             UA: {String((state.data.feedback as Record<string, unknown>).user_agent ?? '—')}
           </p>
           <RawJsonDrawer payload={state.data} />
@@ -1783,7 +1783,7 @@ function BreakdownTable({ title, rows }: { title: string; rows: Array<[string | 
       <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-2">{title}</div>
       <div className="space-y-1">
         {rows.length === 0 ? (
-          <span className="text-xs text-slate-600 italic">empty</span>
+          <span className="text-xs text-slate-500 italic">empty</span>
         ) : (
           rows.map(([key, count], i) => (
             <div key={i} className="flex items-center justify-between text-xs">

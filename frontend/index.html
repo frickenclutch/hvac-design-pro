@@ -45,6 +45,20 @@
           document.title = b.displayName.slice(0, 60);
         }
       } catch (e) { /* keep the default title */ }
+      // Paint the user's theme on the very first frame instead of flashing
+      // Midnight until the bundle runs. Reads the same per-user preferences
+      // the app does; the value is checked against the three theme names
+      // before it touches the class list.
+      try {
+        var u = JSON.parse(localStorage.getItem('hvac_session_user') || 'null');
+        var raw = u && typeof u.id === 'string' && u.id ? localStorage.getItem(u.id + '__hvac_preferences') : null;
+        var t = raw ? JSON.parse(raw).theme : localStorage.getItem('hvac_boot_theme');
+        if (t === 'light' || t === 'dark' || t === 'midnight') {
+          document.documentElement.classList.add('theme-' + t);
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', t === 'light' ? '#f1f5f9' : t === 'dark' ? '#17181b' : '#020617');
+        }
+      } catch (e) { /* keep the default theme */ }
     </script>
   </head>
   <body>

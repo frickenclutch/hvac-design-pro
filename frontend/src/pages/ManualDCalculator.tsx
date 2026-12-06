@@ -766,7 +766,7 @@ export default function ManualDCalculator() {
                         <td className="p-3">
                           <button onClick={() => removeRoom(room.roomId)}
                             disabled={rooms.length <= 1}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-20 disabled:cursor-not-allowed">
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </td>

@@ -123,7 +123,7 @@ export default function PropertyInspector() {
       <div className="absolute right-3 top-24 z-10">
         <button
           onClick={() => setPanelProperties(true)}
-          className="p-2 glass-panel rounded-xl border border-slate-700/50 backdrop-blur-xl bg-slate-900/60 text-slate-400 hover:text-white hover:bg-slate-800 transition-all shadow-[0_0_20px_rgba(0,0,0,0.6)]"
+          className="p-2 glass-panel rounded-xl border border-slate-700/50 backdrop-blur-xl bg-slate-900/90 text-slate-400 hover:text-white hover:bg-slate-800 transition-all shadow-[0_0_20px_rgba(0,0,0,0.6)]"
           title="Show Properties (P)"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -154,7 +154,7 @@ export default function PropertyInspector() {
         transformOrigin: 'top right',
       }}
     >
-      <div className={`${isFloating ? 'max-h-full' : 'h-full'} glass-panel rounded-2xl flex flex-col shadow-[0_0_50px_rgba(0,0,0,0.6)] border border-slate-700/50 backdrop-blur-xl bg-slate-900/70 overflow-hidden pointer-events-auto transition-[background,border,shadow] duration-500 relative`}>
+      <div className={`${isFloating ? 'max-h-full' : 'h-full'} glass-panel rounded-2xl flex flex-col shadow-[0_0_50px_rgba(0,0,0,0.6)] border border-slate-700/50 backdrop-blur-xl bg-slate-900/90 overflow-hidden pointer-events-auto transition-[background,border,shadow] duration-500 relative`}>
         <PanelResizeHandle edge="left" currentWidth={panelWidth} onResize={handleResize} minWidth={220} maxWidth={520} />
 
         {/* Header — doubles as the drag handle (pointerdown on a control is ignored) */}
@@ -546,7 +546,7 @@ function OpeningPanel({ opening, onUpdate }: { opening: Opening; onUpdate: (patc
                   title={preset.desc}
                 >
                   {preset.label}
-                  <span className="block text-[8px] text-slate-600 font-normal">{preset.desc}</span>
+                  <span className="block text-[8px] text-slate-500 font-normal">{preset.desc}</span>
                 </button>
               );
             })}

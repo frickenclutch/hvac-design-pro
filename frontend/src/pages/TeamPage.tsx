@@ -431,7 +431,7 @@ export default function TeamPage() {
         {/* Metallic portal-plate hero — the same brushed-steel plate, sheen and
             engraved metal-ink as the Settings hero, carrying Team's own mark. */}
         <header className="mb-8">
-          <div className="portal-plate portal-menu-emerge relative overflow-hidden rounded-2xl border border-slate-700/70 p-5 sm:p-6 flex items-center gap-4 sm:gap-5 shadow-[0_16px_50px_rgba(0,0,0,0.6)]">
+          <div className="portal-plate theme-scope-dark portal-menu-emerge relative overflow-hidden rounded-2xl border border-slate-700/70 p-5 sm:p-6 flex items-center gap-4 sm:gap-5 shadow-[0_16px_50px_rgba(0,0,0,0.6)]">
             <span aria-hidden className="portal-menu-sheen absolute inset-0 pointer-events-none" />
             {/* Team's identity in the metallic ring frame (not the portal's
                 black-hole — this is Team, not the Creation Portal). */}
@@ -708,7 +708,7 @@ function TeamArrangeRail({ categories, hidden, defaultOrder, onChange }: {
 
       {hiddenIds.length > 0 && (
         <>
-          <div className="mt-2 mb-0.5 px-1 text-[9px] font-mono font-bold uppercase tracking-widest text-slate-600 select-none">Hidden</div>
+          <div className="mt-2 mb-0.5 px-1 text-[9px] font-mono font-bold uppercase tracking-widest text-slate-500 select-none">Hidden</div>
           {hiddenIds.map((id) => {
             const c = meta.get(id);
             if (!c) return null;
@@ -846,7 +846,7 @@ function Section({ icon, title, subtitle, action, children }: { icon: React.Reac
           chip, and engraved metal-ink of the Creation Portal / Settings
           surfaces. Not a collapse toggle (cards carry an optional `action`
           button, e.g. Members' refresh, so the header stays inert). */}
-      <header className="portal-plate relative px-5 py-3.5 flex items-center gap-3">
+      <header className="portal-plate theme-scope-dark relative px-5 py-3.5 flex items-center gap-3">
         <span aria-hidden className="portal-menu-sheen absolute inset-0 pointer-events-none" />
         <span className="relative z-10 w-9 h-9 rounded-xl bg-slate-900 border-2 border-slate-950/60 flex items-center justify-center shrink-0 text-emerald-400 shadow-[inset_0_1px_2px_rgba(255,255,255,0.3),0_2px_5px_rgba(0,0,0,0.5)]">
           {icon}
@@ -886,7 +886,7 @@ function DomainCard({ domain, isAdmin, onUpdate }: { domain: { claimed: string |
             value={draft}
             onChange={(e) => setDraft(e.target.value.toLowerCase())}
             placeholder="example.com"
-            className="flex-1 min-w-[12rem] bg-slate-900/60 border border-slate-700/50 rounded-xl py-2 px-3 text-sm text-white font-mono placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+            className="flex-1 min-w-[12rem] bg-slate-900/60 border border-slate-700/50 rounded-xl py-2 px-3 text-sm text-white font-mono placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
           />
           <button
             onClick={() => onUpdate(draft.trim())}
@@ -938,7 +938,7 @@ function InviteCard({ defaultDomain, subdivisions, onInvite }: {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder={defaultDomain ? `someone@${defaultDomain}` : 'someone@example.com'}
-          className="flex-1 bg-slate-900/60 border border-slate-700/50 rounded-xl py-2 px-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+          className="flex-1 bg-slate-900/60 border border-slate-700/50 rounded-xl py-2 px-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
         />
         <select
           value={role}
@@ -993,7 +993,7 @@ function TransferCard({ onRequest }: { onRequest: (email: string, role: Role) =>
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="their-registered@email.com"
-          className="flex-1 bg-slate-900/60 border border-slate-700/50 rounded-xl py-2 px-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+          className="flex-1 bg-slate-900/60 border border-slate-700/50 rounded-xl py-2 px-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
         />
         <select
           value={role}
@@ -1068,7 +1068,7 @@ function SubdivisionsCard({ subdivisions, isAdmin, onCreate, onDelete }: {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Subdivision name — e.g. Howland Pump — Potsdam"
-            className="flex-1 bg-slate-900/60 border border-slate-700/50 rounded-xl py-2 px-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+            className="flex-1 bg-slate-900/60 border border-slate-700/50 rounded-xl py-2 px-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
           />
           <button
             onClick={() => {
@@ -1106,7 +1106,7 @@ function PendingInvitesCard({ invites, isAdmin, onRevoke, onCopy }: { invites: I
                 </span>
               )}
               <span className="text-[10px] uppercase tracking-wider text-slate-500 font-bold px-2 py-0.5 rounded bg-slate-800/60">{inv.invited_role}</span>
-              <span className="text-[10px] text-slate-600 font-mono">expires {new Date(inv.expires_at).toLocaleDateString()}</span>
+              <span className="text-[10px] text-slate-500 font-mono">expires {new Date(inv.expires_at).toLocaleDateString()}</span>
               {isAdmin && (
                 <>
                   {inv.kind !== 'reparent' && (
@@ -1152,7 +1152,7 @@ function MembersCard({ members, sessionUserId, isAdmin, loading, onRefresh, onSe
         <button
           onClick={onRefresh}
           disabled={loading}
-          className="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800/60 disabled:opacity-50"
+          className="text-xs metal-ink opacity-80 hover:opacity-100 px-2 py-1 rounded-lg hover:bg-black/10 disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
         </button>

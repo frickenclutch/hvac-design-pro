@@ -90,14 +90,14 @@ export default function NotificationBell({
         </linearGradient>
         {/* Silver skirt / yoke */}
         <linearGradient id={silver} x1="0" y1="0" x2="0.6" y2="1">
-          <stop offset="0" stopColor="#f7f9fc" />
-          <stop offset="0.5" stopColor="#cfd8e3" />
-          <stop offset="1" stopColor="#8794a6" />
+          <stop offset="0" stopColor="#f7f9fc" className="bell-silver-hi" />
+          <stop offset="0.5" stopColor="#cfd8e3" className="bell-silver-mid" />
+          <stop offset="1" stopColor="#8794a6" className="bell-silver-lo" />
         </linearGradient>
         <linearGradient id={yoke} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f7f9fc" />
-          <stop offset="0.55" stopColor="#c3cede" />
-          <stop offset="1" stopColor="#7c8798" />
+          <stop offset="0" stopColor="#f7f9fc" className="bell-silver-hi" />
+          <stop offset="0.55" stopColor="#c3cede" className="bell-silver-mid" />
+          <stop offset="1" stopColor="#7c8798" className="bell-silver-lo" />
         </linearGradient>
         {/* Dark iron clapper */}
         <linearGradient id={clapper} x1="0" y1="0" x2="0.5" y2="1">
@@ -106,11 +106,11 @@ export default function NotificationBell({
         </linearGradient>
         {/* Energy ribbon — transparent → cyan → white → cyan → transparent */}
         <linearGradient id={energy} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#67e8f9" stopOpacity="0" />
-          <stop offset="0.3" stopColor="#67e8f9" stopOpacity="0.9" />
-          <stop offset="0.5" stopColor="#f0fbff" stopOpacity="1" />
-          <stop offset="0.7" stopColor="#38bdf8" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#38bdf8" stopOpacity="0" />
+          <stop offset="0" stopColor="#67e8f9" stopOpacity="0" className="bell-energy-a" />
+          <stop offset="0.3" stopColor="#67e8f9" stopOpacity="0.9" className="bell-energy-a" />
+          <stop offset="0.5" stopColor="#f0fbff" stopOpacity="1" className="bell-energy-core" />
+          <stop offset="0.7" stopColor="#38bdf8" stopOpacity="0.9" className="bell-energy-b" />
+          <stop offset="1" stopColor="#38bdf8" stopOpacity="0" className="bell-energy-b" />
         </linearGradient>
         <radialGradient id={glow} cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#38bdf8" stopOpacity="0.55" />
@@ -163,7 +163,7 @@ export default function NotificationBell({
         </g>
 
         {/* Machined outline for crisp definition on the dark chrome */}
-        <path d={bellPath} stroke="#e8eef5" strokeOpacity="0.55" strokeWidth="0.8" fill="none" />
+        <path d={bellPath} className="stroke-slate-300" strokeOpacity="0.55" strokeWidth="0.8" fill="none" />
 
         {/* Open-rim shadow at the lip + clapper */}
         <ellipse cx="24" cy="38.4" rx="14" ry="1.7" fill="#1b120b" fillOpacity="0.35" />
@@ -175,8 +175,8 @@ export default function NotificationBell({
       {muted && (
         <line
           x1="9" y1="10" x2="39" y2="42"
-          stroke="#e2e8f0" strokeWidth="2" strokeLinecap="round"
-          className="bell-mute-slash"
+          strokeWidth="2" strokeLinecap="round"
+          className="bell-mute-slash stroke-slate-200"
         />
       )}
     </svg>

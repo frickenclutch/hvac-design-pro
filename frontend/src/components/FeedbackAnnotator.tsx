@@ -313,7 +313,7 @@ export default function FeedbackAnnotator({ imageDataUrl, onDone, onCancel }: Pr
                 key={c}
                 onClick={() => pickColor(c)}
                 title={c}
-                className={`w-6 h-6 rounded-full border-2 transition-all ${color === c ? 'border-white scale-110' : 'border-slate-700 hover:border-slate-500'}`}
+                className={`w-6 h-6 rounded-full border-2 transition-all ${color === c ? 'border-slate-900 ring-2 ring-slate-100 scale-110' : 'border-slate-500 hover:border-slate-300'}`}
                 style={{ backgroundColor: c }}
               />
             ))}

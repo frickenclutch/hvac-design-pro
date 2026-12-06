@@ -15,7 +15,7 @@ import { create } from 'zustand';
 import { api } from '../lib/api';
 import { useAuthStore } from '../features/auth/store/useAuthStore';
 import { applyTenantPalette, normalizeHex } from '../lib/tenantTheme';
-import { reapplyTheme } from './usePreferencesStore';
+import { reapplyTheme, reloadPreferencesForCurrentUser } from './usePreferencesStore';
 
 export interface TenantBranding {
   displayName: string | null;
@@ -294,7 +294,15 @@ setTimeout(() => paint(bootState.branding), 0);
 // that org's cached look immediately, then confirm with the server. On logout,
 // fall back to the sign-in tenant's look rather than flashing the platform's.
 let lastOrgId: string | null = bootOrgId;
+let lastUserId: string | null = useAuthStore.getState().user?.id ?? null;
 useAuthStore.subscribe((state) => {
+  // Preferences are per user: re-read them the moment the user changes
+  // (sign-in, sign-out, impersonation), before the tenant palette repaints.
+  const userId = state.user?.id ?? null;
+  if (userId !== lastUserId) {
+    lastUserId = userId;
+    reloadPreferencesForCurrentUser();
+  }
   const orgId = state.organisation?.id ?? null;
   if (orgId === lastOrgId) return;
   lastOrgId = orgId;

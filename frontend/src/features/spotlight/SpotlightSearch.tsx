@@ -493,7 +493,7 @@ export default function SpotlightSearch() {
             className="flex-1 bg-transparent text-white text-sm sm:text-base placeholder-slate-500 focus:outline-none min-h-[44px]"
           />
           <div className="hidden sm:flex items-center gap-1.5">
-            <kbd className="text-[10px] text-slate-500 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 font-mono">ESC</kbd>
+            <kbd className="text-[10px] text-slate-400 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 font-mono">ESC</kbd>
           </div>
           <button onClick={() => setOpen(false)} className="sm:hidden p-1 text-slate-500 min-w-[44px] min-h-[44px] flex items-center justify-center">
             <X className="w-5 h-5" />
@@ -561,7 +561,7 @@ export default function SpotlightSearch() {
           <div className="px-4 sm:px-5 py-4 border-t border-slate-800/60">
             <p className="text-xs text-slate-600 text-center">
               Search for projects, HVAC tools, supply stores, or pages.
-              <span className="hidden sm:inline"> Press <kbd className="text-slate-500 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 font-mono text-[10px] mx-1">Ctrl</kbd>+<kbd className="text-slate-500 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 font-mono text-[10px]">K</kbd> anytime.</span>
+              <span className="hidden sm:inline"> Press <kbd className="text-slate-400 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 font-mono text-[10px] mx-1">Ctrl</kbd>+<kbd className="text-slate-400 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 font-mono text-[10px]">K</kbd> anytime.</span>
             </p>
           </div>
         )}

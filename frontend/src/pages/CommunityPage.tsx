@@ -113,7 +113,7 @@ function CommunityProjectList() {
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') refresh(); }}
               placeholder="Filter by name, summary, climate zone, standard…"
-              className="w-full bg-slate-900/60 border border-slate-700/50 rounded-xl py-2 pl-9 pr-3 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/40"
+              className="w-full bg-slate-900/60 border border-slate-700/50 rounded-xl py-2 pl-9 pr-3 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-400/50"
             />
           </div>
           <button
@@ -160,7 +160,7 @@ function CommunityProjectList() {
             <button
               key={p.id}
               onClick={() => navigate(`/community/${p.id}`)}
-              className="text-left glass-panel rounded-2xl border border-slate-800/60 p-5 hover:border-violet-500/30 hover:bg-violet-500/5 transition-all"
+              className="text-left glass-panel rounded-2xl border border-slate-800/60 p-5 hover:border-violet-500/30 hover:bg-linear-to-r hover:from-violet-500/10 hover:to-violet-500/10 transition-all"
             >
               <div className="flex items-start justify-between gap-2 mb-2">
                 <h3 className="font-bold text-white text-base flex-1">{p.name}</h3>
@@ -310,7 +310,7 @@ function CommunityProjectDetail({ id }: { id: string }) {
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] text-slate-600 font-mono">
+                          <span className="text-[10px] text-slate-500 font-mono">
                             {new Date(c.created_at).toLocaleString()}
                           </span>
                           {isMine && !c.deleted_at && (
@@ -324,7 +324,7 @@ function CommunityProjectDetail({ id }: { id: string }) {
                           )}
                         </div>
                       </div>
-                      <p className={`text-sm whitespace-pre-wrap ${c.deleted_at ? 'text-slate-600 italic' : 'text-slate-300'}`}>
+                      <p className={`text-sm whitespace-pre-wrap ${c.deleted_at ? 'text-slate-500 italic' : 'text-slate-300'}`}>
                         {c.body}
                       </p>
                     </div>
@@ -339,10 +339,10 @@ function CommunityProjectDetail({ id }: { id: string }) {
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Add to the discussion — share what's worked for you, ask a clarifying question, suggest a check…"
                 rows={3}
-                className="w-full bg-slate-900/60 border border-slate-700/50 rounded-xl px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/40 resize-y"
+                className="w-full bg-slate-900/60 border border-slate-700/50 rounded-xl px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-400/50 resize-y"
               />
               <div className="flex items-center justify-between mt-2 gap-2 flex-wrap">
-                <span className="text-[10px] text-slate-600">{draft.length} / 5000</span>
+                <span className="text-[10px] text-slate-500">{draft.length} / 5000</span>
                 <button
                   onClick={post}
                   disabled={posting || !draft.trim() || draft.length > 5000}

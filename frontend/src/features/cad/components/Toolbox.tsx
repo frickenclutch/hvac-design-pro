@@ -435,7 +435,7 @@ export default function Toolbox() {
       <>
         <button
           onClick={() => setPanelToolbox(true)}
-          className="fixed left-0 top-1/2 -translate-y-1/2 z-[60] px-1.5 py-6 rounded-r-xl border border-l-0 border-slate-700/50 backdrop-blur-xl bg-slate-900/80 text-slate-400 hover:text-white hover:bg-slate-800/90 transition-all shadow-[0_0_24px_rgba(0,0,0,0.7)] group"
+          className="fixed left-0 top-1/2 -translate-y-1/2 z-[60] px-1.5 py-6 rounded-r-xl border border-l-0 border-slate-700/50 backdrop-blur-xl bg-slate-900/90 text-slate-400 hover:text-white hover:bg-slate-800/90 transition-all shadow-[0_0_24px_rgba(0,0,0,0.7)] group"
           title="Show Toolbox (T)"
         >
           <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
@@ -461,7 +461,7 @@ export default function Toolbox() {
         transformOrigin: 'top left',
       }}
     >
-      <div className="glass-panel rounded-2xl flex flex-col items-center shadow-[0_0_40px_rgba(0,0,0,0.8),0_4px_20px_rgba(0,0,0,0.4)] border border-slate-700/50 backdrop-blur-xl bg-slate-900/70 transition-[background,border,shadow] duration-300 relative">
+      <div className="glass-panel rounded-2xl flex flex-col items-center shadow-[0_0_40px_rgba(0,0,0,0.8),0_4px_20px_rgba(0,0,0,0.4)] border border-slate-700/50 backdrop-blur-xl bg-slate-900/90 transition-[background,border,shadow] duration-300 relative">
 
         {/* ── Top drag handle + collapse ──────────────────────────────── */}
         <div
@@ -528,7 +528,7 @@ export default function Toolbox() {
           {arrangeMode && hiddenIds.length > 0 && (
             <>
               <div className="w-8 h-px bg-slate-700/60 rounded-full my-1.5" />
-              <div className="text-[8px] font-mono font-bold uppercase tracking-widest text-slate-600 mb-0.5 select-none">Hidden</div>
+              <div className="text-[8px] font-mono font-bold uppercase tracking-widest text-slate-500 mb-0.5 select-none">Hidden</div>
               {hiddenIds.map((id) => {
                 const item = railMap.get(id);
                 if (!item) return null;

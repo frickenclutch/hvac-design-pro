@@ -90,16 +90,16 @@ export default function LandingPage() {
                   </div>
                   <div className="flex-1 relative">
                     {/* Grid dots */}
-                    <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle, #475569 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
+                    <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle,_var(--color-slate-600)_1px,_transparent_1px)] bg-[length:20px_20px]" />
                     {/* Fake walls */}
                     <svg className="absolute inset-0 w-full h-full">
-                      <line x1="60" y1="40" x2="280" y2="40" stroke="#34d399" strokeWidth="3" />
-                      <line x1="280" y1="40" x2="280" y2="180" stroke="#34d399" strokeWidth="3" />
-                      <line x1="280" y1="180" x2="60" y2="180" stroke="#34d399" strokeWidth="3" />
-                      <line x1="60" y1="180" x2="60" y2="40" stroke="#34d399" strokeWidth="3" />
-                      <line x1="170" y1="40" x2="170" y2="180" stroke="#34d399" strokeWidth="2" strokeDasharray="6 4" opacity="0.5" />
-                      <text x="100" y="116" fill="#94a3b8" fontSize="10" fontFamily="monospace">12' x 10'</text>
-                      <text x="200" y="116" fill="#94a3b8" fontSize="10" fontFamily="monospace">9' x 10'</text>
+                      <line x1="60" y1="40" x2="280" y2="40" className="stroke-emerald-400" strokeWidth="3" />
+                      <line x1="280" y1="40" x2="280" y2="180" className="stroke-emerald-400" strokeWidth="3" />
+                      <line x1="280" y1="180" x2="60" y2="180" className="stroke-emerald-400" strokeWidth="3" />
+                      <line x1="60" y1="180" x2="60" y2="40" className="stroke-emerald-400" strokeWidth="3" />
+                      <line x1="170" y1="40" x2="170" y2="180" className="stroke-emerald-400" strokeWidth="2" strokeDasharray="6 4" opacity="0.5" />
+                      <text x="100" y="116" className="fill-slate-400" fontSize="10" fontFamily="monospace">12' x 10'</text>
+                      <text x="200" y="116" className="fill-slate-400" fontSize="10" fontFamily="monospace">9' x 10'</text>
                     </svg>
                   </div>
                   <div className="w-40 border-l border-slate-800/60 p-3">
@@ -107,7 +107,7 @@ export default function LandingPage() {
                     <div className="space-y-2">
                       {[['R-Value', '19'], ['Height', '9 ft'], ['Material', 'Stud']].map(([k, v]) => (
                         <div key={k}>
-                          <p className="text-[8px] text-slate-600 uppercase">{k}</p>
+                          <p className="text-[8px] text-slate-500 uppercase">{k}</p>
                           <p className="text-[10px] text-slate-300 font-mono">{v}</p>
                         </div>
                       ))}
@@ -193,7 +193,7 @@ export default function LandingPage() {
 
       {/* ── CTA ───────────────────────────────────────────────────────────── */}
       <section className="relative z-10 max-w-6xl mx-auto px-6 pb-20">
-        <div className="glass-panel rounded-2xl border border-emerald-500/20 p-10 text-center bg-gradient-to-br from-slate-900/80 to-emerald-950/30">
+        <div className="glass-panel rounded-2xl border border-emerald-500/20 p-10 text-center bg-gradient-to-br from-slate-900/80 to-emerald-500/10">
           <h2 className="text-3xl font-bold text-white mb-3">Ready to modernize your workflow?</h2>
           <p className="text-slate-400 mb-8 max-w-lg mx-auto">
             Join engineers and contractors already using DesignPro for faster, compliant HVAC design.
@@ -209,7 +209,7 @@ export default function LandingPage() {
 
       {/* ── Footer ────────────────────────────────────────────────────────── */}
       <footer className="relative z-10 border-t border-slate-800/40 py-6">
-        <div className="max-w-6xl mx-auto px-6 flex items-center justify-between text-xs text-slate-600">
+        <div className="max-w-6xl mx-auto px-6 flex items-center justify-between text-xs text-slate-500">
           <span>&copy; {new Date().getFullYear()} C4 Technologies — HVAC DesignPro</span>
           <div className="flex gap-6">
             <Link to="/terms" className="hover:text-slate-400 transition-colors">Terms of Service</Link>
@@ -239,7 +239,7 @@ function FeatureCard({ icon, title, description, color }: { icon: React.ReactNod
       <div className={`inline-flex p-2 rounded-lg border mb-3 ${iconColors[color]}`}>
         {icon}
       </div>
-      <h3 className="text-sm font-bold text-white mb-1 group-hover:text-emerald-300 transition-colors">{title}</h3>
+      <h3 className="text-sm font-bold text-slate-100 mb-1 group-hover:text-emerald-300 transition-colors">{title}</h3>
       <p className="text-xs text-slate-500 leading-relaxed">{description}</p>
     </div>
   );

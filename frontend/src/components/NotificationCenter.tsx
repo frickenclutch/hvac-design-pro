@@ -147,7 +147,7 @@ export default function NotificationCenter({
       className={`absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full text-[10px] font-bold leading-none flex items-center justify-center border shadow-sm ${
         enabled
           ? 'bg-cyan-500 text-slate-950 border-cyan-300/50'
-          : 'bg-slate-600 text-slate-200 border-slate-400/40'
+          : 'bg-slate-700 text-slate-200 border-slate-500/40'
       }`}
     >
       {badgeText}
@@ -194,7 +194,7 @@ export default function NotificationCenter({
           {unread > 0 && (
             <span
               className={`min-w-[18px] h-[18px] px-1.5 rounded-full text-[10px] font-bold leading-none flex items-center justify-center ${
-                enabled ? 'bg-cyan-500 text-slate-950' : 'bg-slate-600 text-slate-200'
+                enabled ? 'bg-cyan-500 text-slate-950' : 'bg-slate-700 text-slate-200'
               }`}
             >
               {badgeText}
@@ -212,22 +212,13 @@ export default function NotificationCenter({
           ref={panelRef}
           role="dialog"
           aria-label="Notifications"
-          className="fixed z-[9999] rounded-2xl border border-slate-700/60 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col"
-          style={{
-            top: pos.top,
-            left: pos.left,
-            width: PANEL_WIDTH,
-            maxHeight: 'min(72vh, 560px)',
-            background: 'rgba(15, 23, 42, 0.96)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-          }}
+          className="fixed z-[9999] max-h-[min(72vh,560px)] rounded-2xl border border-slate-700/60 bg-slate-900/95 backdrop-blur-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col"
+          style={{ top: pos.top, left: pos.left, width: PANEL_WIDTH }}
         >
           {/* Metallic hairline accent — ties the panel to the bell's material */}
           <div
             aria-hidden
-            className="h-[2px] w-full flex-shrink-0"
-            style={{ background: 'linear-gradient(90deg, #8a4a2c, #c47a4e, #cda43f, #cfd8e3, #8794a6)' }}
+            className="bell-hairline h-[2px] w-full flex-shrink-0 bg-[linear-gradient(90deg,#8a4a2c,#c47a4e,#cda43f,#cfd8e3,#8794a6)]"
           />
 
           {/* Header */}
@@ -252,7 +243,7 @@ export default function NotificationCenter({
               <span className={`text-[11px] font-semibold uppercase tracking-wide ${enabled ? 'text-cyan-300' : 'text-slate-500'}`}>
                 {enabled ? 'On' : 'Off'}
               </span>
-              <span className={`relative w-9 h-5 rounded-full transition-colors ${enabled ? 'bg-cyan-500/80' : 'bg-slate-700'}`}>
+              <span className={`relative w-9 h-5 rounded-full transition-colors ${enabled ? 'bg-cyan-500/80' : 'bg-slate-600'}`}>
                 <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${enabled ? 'left-[18px]' : 'left-0.5'}`} />
               </span>
             </button>
@@ -308,7 +299,7 @@ export default function NotificationCenter({
                           {n.body && (
                             <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{n.body}</p>
                           )}
-                          <p className="text-[10px] text-slate-600 mt-1">{timeAgo(n.createdAt)}</p>
+                          <p className="text-[10px] text-slate-500 mt-1">{timeAgo(n.createdAt)}</p>
                         </button>
                         {/* Row actions */}
                         <div className="flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">

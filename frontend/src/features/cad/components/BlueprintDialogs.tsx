@@ -88,7 +88,7 @@ function UnderlayMigrationPrompt() {
           </span>
         </button>
       </div>
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-slate-500">
         Either way you can drag a sheet afterwards, and this is asked only once per drawing.
       </p>
     </DialogShell>
@@ -241,7 +241,7 @@ function CalibrateScale() {
         ) : valid ? (
           <span className="text-emerald-400">= {feet.toFixed(2)} ft</span>
         ) : (
-          <span className="text-slate-600">Accepts decimal feet, feet-inches, or inches (e.g. 30")</span>
+          <span className="text-slate-500">Accepts decimal feet, feet-inches, or inches (e.g. 30")</span>
         )}
       </div>
       <div className="flex justify-end gap-2">
@@ -389,7 +389,7 @@ function VectorTrace() {
         <div className="flex flex-col items-center py-8 gap-3">
           <Loader2 className="w-8 h-8 text-sky-400 animate-spin" />
           <p className="text-sm text-slate-400">Reading line geometry from <span className="text-slate-200 break-words">{request.underlayName}</span>…</p>
-          <p className="text-xs text-slate-600">This reads the drawing's own vectors — no AI, no estimation.</p>
+          <p className="text-xs text-slate-500">This reads the drawing's own vectors — no AI, no estimation.</p>
         </div>
       )}
 
@@ -533,7 +533,7 @@ function ExtractionScanner() {
     <div className="let-scan-stage border border-slate-700/50 bg-slate-950/40 shadow-inner" aria-hidden>
       {/* Raw source — the plan as it arrived: gray, dashed, a hair off-square */}
       <svg className="let-scan-src" viewBox="0 0 224 140" fill="none">
-        <g transform="rotate(-1.4 112 70)" stroke="#64748b" strokeOpacity="0.5" strokeWidth="1.25" strokeLinecap="round">
+        <g transform="rotate(-1.4 112 70)" className="stroke-slate-500" strokeOpacity="0.5" strokeWidth="1.25" strokeLinecap="round">
           <rect x="20" y="20" width="184" height="100" rx="1" strokeDasharray="3 3" />
           <path d="M104 19 L103 121" strokeDasharray="3 3" />
           <path d="M105 71 L205 69" strokeDasharray="3 3" />
@@ -544,10 +544,10 @@ function ExtractionScanner() {
       {/* Platform format — crisp, orthogonal, node-anchored emerald geometry */}
       <div className="let-scan-out">
         <svg viewBox="0 0 224 140" fill="none" className="w-full h-full">
-          <rect x="18" y="18" width="188" height="104" rx="3" fill="rgba(52,211,153,0.06)" stroke="#34d399" strokeWidth="2" />
-          <line x1="104" y1="18" x2="104" y2="122" stroke="#34d399" strokeWidth="1.6" />
-          <line x1="104" y1="70" x2="206" y2="70" stroke="#34d399" strokeWidth="1.6" />
-          <g fill="#34d399">
+          <rect x="18" y="18" width="188" height="104" rx="3" className="fill-emerald-400/5 stroke-emerald-400" strokeWidth="2" />
+          <line x1="104" y1="18" x2="104" y2="122" className="stroke-emerald-400" strokeWidth="1.6" />
+          <line x1="104" y1="70" x2="206" y2="70" className="stroke-emerald-400" strokeWidth="1.6" />
+          <g className="fill-emerald-400">
             <circle cx="18" cy="18" r="2.4" /><circle cx="206" cy="18" r="2.4" />
             <circle cx="18" cy="122" r="2.4" /><circle cx="206" cy="122" r="2.4" />
             <circle cx="104" cy="18" r="2.4" /><circle cx="104" cy="122" r="2.4" />
@@ -824,7 +824,7 @@ function AiExtract() {
               <Loader2 className="w-4 h-4 text-emerald-400 animate-spin" />
               Extracting <span className="text-slate-100 break-words max-w-[16rem] truncate">{request.underlayName}</span>…
             </p>
-            <p className="text-xs text-slate-600 text-center max-w-xs">
+            <p className="text-xs text-slate-500 text-center max-w-xs">
               Reading the plan into the platform's own format — nothing is applied automatically.
             </p>
           </div>

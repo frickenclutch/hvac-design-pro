@@ -248,7 +248,7 @@ function InviteAcceptance({ token }: { token: string }) {
             <div>
               <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
                 Password
-                <span className="text-slate-600 ml-1 normal-case">(min 8 characters)</span>
+                <span className="text-slate-500 ml-1 normal-case">(min 8 characters)</span>
               </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
@@ -304,7 +304,7 @@ function InviteAcceptance({ token }: { token: string }) {
             >
               {authLoading ? (
                 <>
-                  <div className="w-4 h-4 rounded-full border-2 border-slate-950 border-t-transparent animate-spin" />
+                  <div className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
                   Joining…
                 </>
               ) : (
@@ -315,9 +315,9 @@ function InviteAcceptance({ token }: { token: string }) {
               )}
             </button>
 
-            <p className="text-xs text-center text-slate-600">
+            <p className="text-xs text-center text-slate-500">
               Expires {new Date(preview.expiresAt).toLocaleDateString()} ·{' '}
-              <Link to="/login" className="text-slate-500 hover:text-slate-400 underline">
+              <Link to="/login" className="text-slate-400 hover:text-slate-300 underline">
                 Already have an account? Sign in
               </Link>
             </p>
@@ -552,7 +552,7 @@ function OnboardingWizard() {
                     onChange={e => setPassword(e.target.value)}
                     placeholder="Create a secure password"
                     autoComplete="new-password"
-                    className="w-full bg-slate-800/80 border border-slate-700/60 rounded-2xl py-4 pl-12 pr-12 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
+                    className="w-full bg-slate-800/80 border border-slate-700/60 rounded-2xl py-4 pl-12 pr-12 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
                   />
                   <button type="button" onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-400 transition-colors" tabIndex={-1}>
@@ -573,7 +573,7 @@ function OnboardingWizard() {
                     onChange={e => setConfirmPassword(e.target.value)}
                     placeholder="Confirm your password"
                     autoComplete="new-password"
-                    className={`w-full bg-slate-800/80 border rounded-2xl py-4 pl-12 pr-4 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all ${confirmPassword && confirmPassword !== password ? 'border-red-500/60' : 'border-slate-700/60'}`}
+                    className={`w-full bg-slate-800/80 border rounded-2xl py-4 pl-12 pr-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all ${confirmPassword && confirmPassword !== password ? 'border-red-500/60' : 'border-slate-700/60'}`}
                   />
                 </div>
                 {confirmPassword && confirmPassword !== password && (
@@ -648,7 +648,7 @@ function OnboardingWizard() {
             <button 
               disabled={step === 1 && !role}
               onClick={() => setStep(step + 1)}
-              className="flex items-center gap-2 bg-slate-100 text-slate-950 px-8 py-3.5 rounded-full font-bold hover:bg-white hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] transition-all transform hover:-translate-y-1 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-xl shadow-slate-950"
+              className="flex items-center gap-2 bg-slate-100 text-slate-950 px-8 py-3.5 rounded-full font-bold hover:bg-white hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] transition-all transform hover:-translate-y-1 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-xl shadow-black/40"
             >
               Next Component <ChevronRight className="w-5 h-5" />
             </button>
@@ -656,10 +656,10 @@ function OnboardingWizard() {
             <button
               onClick={handleComplete}
               disabled={!fullName || !orgName || !email || !password || password.length < 8 || password !== confirmPassword || authLoading}
-              className="flex items-center gap-2 bg-emerald-500 text-slate-950 px-10 py-4 rounded-full font-bold hover:bg-emerald-400 hover:shadow-[0_0_40px_rgb(var(--accent-glow-strong-rgb)/0.4)] transition-all transform hover:-translate-y-1 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-xl shadow-slate-950"
+              className="flex items-center gap-2 bg-emerald-500 text-slate-950 px-10 py-4 rounded-full font-bold hover:bg-emerald-400 hover:shadow-[0_0_40px_rgb(var(--accent-glow-strong-rgb)/0.4)] transition-all transform hover:-translate-y-1 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-xl shadow-black/40"
             >
               {authLoading ? (
-                <><div className="w-5 h-5 border-2 border-slate-700 border-t-transparent rounded-full animate-spin" /> Creating Account...</>
+                <><div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> Creating Account...</>
               ) : (
                 <>Create Account <ArrowRight className="w-5 h-5" /></>
               )}

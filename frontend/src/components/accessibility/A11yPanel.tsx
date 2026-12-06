@@ -37,7 +37,7 @@ export default function A11yPanel({ compact = false }: A11yPanelProps) {
           role="switch"
           aria-checked={reducedMotion}
           onClick={() => setReducedMotion(!reducedMotion)}
-          className={`${toggleClass} ${reducedMotion ? 'bg-emerald-500' : 'bg-slate-700'}`}
+          className={`${toggleClass} ${reducedMotion ? 'bg-emerald-500' : 'bg-slate-600'}`}
         >
           <span className={`${dotClass} ${reducedMotion ? 'translate-x-5' : ''}`} />
         </button>
@@ -57,7 +57,7 @@ export default function A11yPanel({ compact = false }: A11yPanelProps) {
           role="switch"
           aria-checked={highContrast}
           onClick={() => setHighContrast(!highContrast)}
-          className={`${toggleClass} ${highContrast ? 'bg-emerald-500' : 'bg-slate-700'}`}
+          className={`${toggleClass} ${highContrast ? 'bg-emerald-500' : 'bg-slate-600'}`}
         >
           <span className={`${dotClass} ${highContrast ? 'translate-x-5' : ''}`} />
         </button>
@@ -77,7 +77,7 @@ export default function A11yPanel({ compact = false }: A11yPanelProps) {
           role="switch"
           aria-checked={focusVisible}
           onClick={() => setFocusVisible(!focusVisible)}
-          className={`${toggleClass} ${focusVisible ? 'bg-emerald-500' : 'bg-slate-700'}`}
+          className={`${toggleClass} ${focusVisible ? 'bg-emerald-500' : 'bg-slate-600'}`}
         >
           <span className={`${dotClass} ${focusVisible ? 'translate-x-5' : ''}`} />
         </button>
@@ -134,7 +134,7 @@ export default function A11yPanel({ compact = false }: A11yPanelProps) {
           id="a11y-bci"
           role="switch"
           aria-checked={false}
-          className={`${toggleClass} bg-slate-700`}
+          className={`${toggleClass} bg-slate-600`}
         >
           <span className={`${dotClass}`} />
         </button>
@@ -153,7 +153,7 @@ export default function A11yPanel({ compact = false }: A11yPanelProps) {
           id="a11y-robotic"
           role="switch"
           aria-checked={false}
-          className={`${toggleClass} bg-slate-700`}
+          className={`${toggleClass} bg-slate-600`}
         >
           <span className={`${dotClass}`} />
         </button>
@@ -172,7 +172,7 @@ export default function A11yPanel({ compact = false }: A11yPanelProps) {
           id="a11y-haptic"
           role="switch"
           aria-checked={false}
-          className={`${toggleClass} bg-slate-700`}
+          className={`${toggleClass} bg-slate-600`}
         >
           <span className={`${dotClass}`} />
         </button>

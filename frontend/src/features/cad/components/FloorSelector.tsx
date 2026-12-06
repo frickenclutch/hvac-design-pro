@@ -138,7 +138,7 @@ export default function FloorSelector() {
       <div ref={panelRef} className={wrapperClass} style={wrapperStyle}>
         <button
           onClick={() => setPanelFloors(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/70 border border-slate-700/50 shadow-[0_5px_20px_rgba(0,0,0,0.6)] backdrop-blur-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-all"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/50 shadow-[0_5px_20px_rgba(0,0,0,0.6)] backdrop-blur-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-all"
           title="Show Floor Selector (F)"
         >
           <Layers className="w-3.5 h-3.5" />
@@ -150,7 +150,7 @@ export default function FloorSelector() {
 
   return (
     <div ref={panelRef} className={wrapperClass} style={wrapperStyle}>
-      <div className="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-slate-900/70 border border-slate-700/50 shadow-[0_5px_30px_rgba(0,0,0,0.6)] backdrop-blur-xl">
+      <div className="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/50 shadow-[0_5px_30px_rgba(0,0,0,0.6)] backdrop-blur-xl">
 
         {/* Drag handle — move the bar anywhere; double-click to re-dock */}
         <div

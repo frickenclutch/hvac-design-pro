@@ -1048,7 +1048,7 @@ export default function Viewer3D({ isOpen, onClose }: Viewer3DProps) {
                   !showAllFloors && visibleFloors.has(f.id)
                     ? 'bg-sky-500/20 text-sky-400 border border-sky-500/30'
                     : !showAllFloors && !visibleFloors.has(f.id)
-                    ? 'text-slate-600 hover:text-slate-400 hover:bg-slate-800/50 border border-transparent'
+                    ? 'text-slate-500 hover:text-slate-400 hover:bg-slate-800/50 border border-transparent'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-transparent'
                 }`}
               >

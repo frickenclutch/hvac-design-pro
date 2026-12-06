@@ -9,7 +9,7 @@ export default function SkipLinks() {
         href="#main-content"
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        className="block px-4 py-3 bg-emerald-500 text-white font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300"
+        className="block px-4 py-3 bg-emerald-500 text-slate-950 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300"
       >
         Skip to main content
       </a>

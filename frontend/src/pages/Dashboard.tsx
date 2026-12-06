@@ -363,7 +363,7 @@ export default function Dashboard() {
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
-            <span className="text-[10px] text-slate-600 font-mono w-8 text-center">{Math.round((layout.tileScale ?? 1) * 100)}%</span>
+            <span className="text-[10px] text-slate-500 font-mono w-8 text-center">{Math.round((layout.tileScale ?? 1) * 100)}%</span>
             <button
               onClick={() => adjustTileScale(0.1)}
               className="p-2 rounded-xl text-slate-500 hover:text-slate-300 hover:bg-slate-800/50 transition-colors"
@@ -654,7 +654,7 @@ export default function Dashboard() {
 
       {/* ── Share-to-Community modal ─────────────────────────────────────── */}
       {shareTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm" onClick={() => setShareTarget(null)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setShareTarget(null)}>
           <div className="glass-panel rounded-2xl border border-slate-700/60 max-w-lg w-full p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-2 mb-2">
               <Globe className="w-5 h-5 text-violet-400" />
@@ -668,10 +668,10 @@ export default function Dashboard() {
               onChange={(e) => setShareSummary(e.target.value)}
               placeholder="What are you working on? What kind of help would you find useful? (≥ 20 chars, ≤ 2000)"
               rows={5}
-              className="w-full bg-slate-900/60 border border-slate-700/50 rounded-xl px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/40 resize-y mb-3"
+              className="w-full bg-slate-900/60 border border-slate-700/50 rounded-xl px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-400/50 resize-y mb-3"
             />
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-[10px] text-slate-600">{shareSummary.length} / 2000</span>
+              <span className="text-[10px] text-slate-500">{shareSummary.length} / 2000</span>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => submitShare(false)}

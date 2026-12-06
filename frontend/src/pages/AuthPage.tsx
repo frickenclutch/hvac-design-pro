@@ -51,7 +51,7 @@ export default function AuthPage() {
           <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-900 border border-slate-700 shadow-xl overflow-hidden">
             {tenantLogo
               ? <img src={tenantLogo} alt="" aria-hidden className="max-w-full max-h-full object-contain" />
-              : <Compass className="w-6 h-6 text-emerald-400 drop-shadow-[0_0_10px_rgb(var(--accent-rgb)/0.5)]" />}
+              : <Compass className="w-6 h-6 text-emerald-400 drop-shadow-[0_0_10px_rgb(var(--accent-glow-rgb)/0.5)]" />}
           </div>
           <span className="flex flex-col min-w-0">
             <span className="text-xl font-bold tracking-tight premium-gradient-text truncate">{signIn ? signIn.name : 'HVAC DesignPro'}</span>
@@ -73,7 +73,7 @@ export default function AuthPage() {
 
         <div className="space-y-4">
           <SecurityBadge />
-          <p className="text-[10px] text-slate-600 font-bold uppercase tracking-widest pl-2">
+          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest pl-2">
             All sessions are monitored and identity-verified for regulatory compliance.
           </p>
         </div>
@@ -114,7 +114,7 @@ export default function AuthPage() {
                     placeholder="you@company.com"
                     required
                     autoComplete="email"
-                    className="w-full bg-slate-800/80 border border-slate-700/60 rounded-2xl py-4 pl-12 pr-4 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
+                    className="w-full bg-slate-800/80 border border-slate-700/60 rounded-2xl py-4 pl-12 pr-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
                   />
                 </div>
               </div>
@@ -131,7 +131,7 @@ export default function AuthPage() {
                     placeholder="Enter your password"
                     required
                     autoComplete="current-password"
-                    className="w-full bg-slate-800/80 border border-slate-700/60 rounded-2xl py-4 pl-12 pr-12 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
+                    className="w-full bg-slate-800/80 border border-slate-700/60 rounded-2xl py-4 pl-12 pr-12 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
                   />
                   <button
                     type="button"
@@ -156,7 +156,7 @@ export default function AuthPage() {
                 className="w-full bg-slate-100 text-slate-950 py-4 rounded-2xl font-bold text-lg hover:bg-white hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] transition-all transform hover:-translate-y-1 active:scale-95 shadow-xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
               >
                 {authLoading ? (
-                  <div className="w-5 h-5 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" />
+                  <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>Sign In <ArrowRight className="w-5 h-5" /></>
                 )}
@@ -166,7 +166,7 @@ export default function AuthPage() {
             {/* SSO Divider */}
             <div className="flex items-center gap-4 my-8">
               <div className="flex-1 h-px bg-slate-800" />
-              <span className="text-xs font-bold text-slate-600 uppercase tracking-widest">or</span>
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">or</span>
               <div className="flex-1 h-px bg-slate-800" />
             </div>
 
