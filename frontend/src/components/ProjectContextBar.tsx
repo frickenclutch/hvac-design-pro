@@ -107,7 +107,7 @@ export default function ProjectContextBar() {
                   : <Home className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />}
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-semibold text-white truncate">{p.name}</p>
-                  <p className="text-[9px] text-slate-600 truncate">{p.address || 'No address'}</p>
+                  <p className="text-[9px] text-slate-500 truncate">{p.address || 'No address'}</p>
                 </div>
                 {p.id === activeProjectId && (
                   <span className="text-[8px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">ACTIVE</span>

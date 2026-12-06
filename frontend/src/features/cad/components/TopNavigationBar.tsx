@@ -286,7 +286,7 @@ export default function TopNavigationBar({ onHelpOpen, onVersionsOpen }: { onHel
         <div className="flex items-center justify-center pt-2 pointer-events-auto">
           <button
             onClick={() => setPanelNavBar(true)}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-b-xl bg-slate-900/70 border border-slate-700/50 border-t-0 backdrop-blur-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-all shadow-[0_5px_15px_rgba(0,0,0,0.4)]"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-b-xl bg-slate-900/90 border border-slate-700/50 border-t-0 backdrop-blur-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-all shadow-[0_5px_15px_rgba(0,0,0,0.4)]"
             title="Show Navigation Bar (N)"
           >
             <ChevronDown className="w-3.5 h-3.5" />
@@ -310,7 +310,7 @@ export default function TopNavigationBar({ onHelpOpen, onVersionsOpen }: { onHel
             <ArrowLeft className="w-5 h-5" />
           </Link>
 
-          <div className="flex flex-col">
+          <div className="flex flex-col rounded-xl bg-slate-900/90 px-3 py-1.5 -mx-3 -my-1.5">
             <div className="flex items-center gap-3">
               {isEditingTitle ? (
                 <div className="flex items-center gap-2" onMouseDown={e => e.stopPropagation()}>
@@ -346,7 +346,7 @@ export default function TopNavigationBar({ onHelpOpen, onVersionsOpen }: { onHel
         </div>
 
         {/* Center - Global Actions */}
-        <div className="hidden md:flex items-center gap-2 glass-panel rounded-full px-4 py-2 border border-slate-700/50 shadow-[0_5px_20px_rgba(0,0,0,0.4)] backdrop-blur-xl">
+        <div className="hidden md:flex items-center gap-2 glass-panel bg-slate-900/90 rounded-full px-4 py-2 border border-slate-700/50 shadow-[0_5px_20px_rgba(0,0,0,0.4)] backdrop-blur-xl">
           <ActionButton icon={<Undo2 className="w-4 h-4" />} tooltip="Undo (Ctrl+Z)" onClick={undo} />
           <ActionButton icon={<Redo2 className="w-4 h-4" />} tooltip="Redo (Ctrl+Y)" onClick={redo} />
           <div className="w-px h-4 bg-slate-700/60 mx-2" />
@@ -363,7 +363,7 @@ export default function TopNavigationBar({ onHelpOpen, onVersionsOpen }: { onHel
         <div className="flex items-center gap-3">
            <button
              onClick={() => setPanelNavBar(false)}
-             className="p-2 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-slate-800/80 transition-colors"
+             className="p-2 rounded-lg bg-slate-900/90 text-slate-500 hover:text-slate-200 hover:bg-slate-800/80 transition-colors"
              title="Hide Navigation (N)"
            >
              <ChevronUp className="w-4 h-4" />
@@ -400,7 +400,7 @@ export default function TopNavigationBar({ onHelpOpen, onVersionsOpen }: { onHel
                  <span aria-hidden className="portal-menu-sheen absolute inset-0 pointer-events-none" />
 
                  {/* Identity — the user's avatar now lives in the portal */}
-                 <div className="px-2.5 pt-2 pb-2.5 flex items-center gap-3 border-b border-slate-950/15">
+                 <div className="px-2.5 pt-2 pb-2.5 flex items-center gap-3 border-b metal-divide">
                    <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-slate-900/40 bg-slate-800 flex items-center justify-center shrink-0 shadow-[inset_0_1px_2px_rgba(255,255,255,0.4),0_1px_3px_rgba(0,0,0,0.4)]">
                      {avatarSrc
                        ? <img src={avatarSrc} alt="" className="w-full h-full object-cover" />
@@ -420,7 +420,7 @@ export default function TopNavigationBar({ onHelpOpen, onVersionsOpen }: { onHel
                  <button
                    role="menuitem"
                    onClick={() => { setPortalOpen(false); handleSave(); }}
-                   className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-3 text-left hover:bg-slate-950/15 transition-colors group"
+                   className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-3 text-left metal-hover transition-colors group"
                  >
                    <span className="w-9 h-9 rounded-xl bg-teal-600 border-2 border-teal-900/50 flex items-center justify-center shrink-0 shadow-[inset_0_1px_2px_rgba(255,255,255,0.45),0_2px_5px_rgba(0,0,0,0.45)]">
                      <Save className="w-4 h-4 text-teal-50" />
@@ -436,7 +436,7 @@ export default function TopNavigationBar({ onHelpOpen, onVersionsOpen }: { onHel
                  <button
                    role="menuitem"
                    onClick={() => { setPortalOpen(false); openProjectModal('newProject'); }}
-                   className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-3 text-left hover:bg-slate-950/15 transition-colors group"
+                   className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-3 text-left metal-hover transition-colors group"
                  >
                    <span className="w-9 h-9 rounded-xl bg-slate-600 border-2 border-slate-900/50 flex items-center justify-center shrink-0 shadow-[inset_0_1px_2px_rgba(255,255,255,0.45),0_2px_5px_rgba(0,0,0,0.45)] overflow-hidden">
                      <img src={newProjectGear} alt="" aria-hidden className="w-7 h-7 rounded-full" />
@@ -450,7 +450,7 @@ export default function TopNavigationBar({ onHelpOpen, onVersionsOpen }: { onHel
                  <button
                    role="menuitem"
                    onClick={() => { setPortalOpen(false); setShow3D(true); }}
-                   className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-3 text-left hover:bg-slate-950/15 transition-colors group"
+                   className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-3 text-left metal-hover transition-colors group"
                  >
                    <span className="w-9 h-9 rounded-xl bg-violet-600 border-2 border-violet-900/50 flex items-center justify-center shrink-0 shadow-[inset_0_1px_2px_rgba(255,255,255,0.45),0_2px_5px_rgba(0,0,0,0.45)]">
                      <Box className="w-4 h-4 text-violet-50" />
@@ -464,7 +464,7 @@ export default function TopNavigationBar({ onHelpOpen, onVersionsOpen }: { onHel
                  <button
                    role="menuitem"
                    onClick={() => { setPortalOpen(false); handleExport(); }}
-                   className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-3 text-left hover:bg-slate-950/15 transition-colors group"
+                   className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-3 text-left metal-hover transition-colors group"
                  >
                    <span className="w-9 h-9 rounded-xl bg-amber-500 border-2 border-amber-800/60 flex items-center justify-center shrink-0 shadow-[inset_0_1px_2px_rgba(255,255,255,0.45),0_2px_5px_rgba(0,0,0,0.45)]">
                      <Download className="w-4 h-4 text-amber-950" />
@@ -476,13 +476,13 @@ export default function TopNavigationBar({ onHelpOpen, onVersionsOpen }: { onHel
                  </button>
 
                  {/* ── Platform tabs — home base for settings + session ──────── */}
-                 <div className="mx-2.5 my-1 h-px bg-slate-950/15" />
+                 <div className="mx-2.5 my-1 h-px metal-rule" />
 
                  <Link
                    role="menuitem"
                    to="/settings"
                    onClick={() => setPortalOpen(false)}
-                   className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-3 text-left hover:bg-slate-950/15 transition-colors group"
+                   className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-3 text-left metal-hover transition-colors group"
                  >
                    <span className="w-9 h-9 rounded-xl bg-slate-600 border-2 border-slate-900/50 flex items-center justify-center shrink-0 shadow-[inset_0_1px_2px_rgba(255,255,255,0.45),0_2px_5px_rgba(0,0,0,0.45)]">
                      <Settings className="w-4 h-4 text-slate-50" />
@@ -498,7 +498,7 @@ export default function TopNavigationBar({ onHelpOpen, onVersionsOpen }: { onHel
                      role="menuitem"
                      to="/admin"
                      onClick={() => setPortalOpen(false)}
-                     className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-3 text-left hover:bg-slate-950/15 transition-colors group"
+                     className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-3 text-left metal-hover transition-colors group"
                    >
                      <span className="w-9 h-9 rounded-xl bg-amber-500 border-2 border-amber-800/60 flex items-center justify-center shrink-0 shadow-[inset_0_1px_2px_rgba(255,255,255,0.45),0_2px_5px_rgba(0,0,0,0.45)]">
                        <ShieldCheck className="w-4 h-4 text-amber-950" />
@@ -513,7 +513,7 @@ export default function TopNavigationBar({ onHelpOpen, onVersionsOpen }: { onHel
                  <button
                    role="menuitem"
                    onClick={() => { setPortalOpen(false); logout(); }}
-                   className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-3 text-left hover:bg-slate-950/15 transition-colors group"
+                   className="w-full min-h-[44px] flex items-center gap-3 px-2.5 py-3 text-left metal-hover transition-colors group"
                  >
                    <span className="w-9 h-9 rounded-xl bg-red-600 border-2 border-red-900/50 flex items-center justify-center shrink-0 shadow-[inset_0_1px_2px_rgba(255,255,255,0.45),0_2px_5px_rgba(0,0,0,0.45)]">
                      <LogOut className="w-4 h-4 text-red-50" />

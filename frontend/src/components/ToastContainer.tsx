@@ -33,7 +33,7 @@ export default function ToastContainer() {
         return (
           <div
             key={t.id}
-            className={`pointer-events-auto max-w-sm w-80 glass-panel rounded-xl border ${borderMap[t.type]} shadow-2xl px-4 py-3 flex items-start gap-3 animate-in slide-in-from-top-2 fade-in duration-200`}
+            className={`pointer-events-auto max-w-sm w-80 glass-panel bg-slate-900/95 rounded-xl border ${borderMap[t.type]} shadow-2xl px-4 py-3 flex items-start gap-3 animate-in slide-in-from-top-2 fade-in duration-200`}
           >
             <Icon className={`w-5 h-5 flex-shrink-0 mt-0.5 ${color}`} />
             <p className="text-sm font-medium text-slate-200 flex-1 break-words">{t.message}</p>

@@ -40,7 +40,7 @@ export default function ProjectGateDialog({ onProjectSelected, onDraft }: Projec
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="glass-panel w-full max-w-lg mx-4 rounded-3xl border border-slate-700/60 shadow-2xl overflow-hidden">
+      <div className="glass-panel bg-slate-900 w-full max-w-lg mx-4 rounded-3xl border border-slate-700/60 shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="px-8 pt-8 pb-4">
           <h2 className="text-xl font-bold text-white mb-1">Select a Project</h2>
@@ -83,13 +83,13 @@ export default function ProjectGateDialog({ onProjectSelected, onDraft }: Projec
                         <p className="text-sm font-semibold text-white truncate">{p.name}</p>
                         <p className="text-[10px] text-slate-500 truncate">{p.address || 'No address'} {p.type ? `\u00b7 ${p.type}` : ''}</p>
                       </div>
-                      <span className="text-[10px] text-slate-600">{p.status}</span>
+                      <span className="text-[10px] text-slate-500">{p.status}</span>
                     </button>
                   ))}
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <FolderOpen className="w-10 h-10 text-slate-700 mx-auto mb-3" />
+                  <FolderOpen className="w-10 h-10 text-slate-600 mx-auto mb-3" />
                   <p className="text-sm text-slate-500">No projects yet</p>
                   <button onClick={() => setMode('create')} className="text-xs text-emerald-400 font-semibold mt-2 hover:text-emerald-300">
                     Create your first project
@@ -108,7 +108,7 @@ export default function ProjectGateDialog({ onProjectSelected, onDraft }: Projec
                   onChange={e => setNewName(e.target.value)}
                   placeholder="e.g., Smith Residence"
                   autoFocus
-                  className="w-full bg-slate-950/80 border border-slate-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500/50 placeholder:text-slate-600"
+                  className="w-full bg-slate-950/80 border border-slate-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500/50 placeholder:text-slate-500"
                 />
               </div>
 
@@ -135,7 +135,7 @@ export default function ProjectGateDialog({ onProjectSelected, onDraft }: Projec
                   value={newAddress}
                   onChange={e => setNewAddress(e.target.value)}
                   placeholder="123 Main St, City, State"
-                  className="w-full bg-slate-950/80 border border-slate-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500/50 placeholder:text-slate-600"
+                  className="w-full bg-slate-950/80 border border-slate-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500/50 placeholder:text-slate-500"
                 />
               </div>
 
@@ -143,7 +143,7 @@ export default function ProjectGateDialog({ onProjectSelected, onDraft }: Projec
               <button
                 disabled={!newName.trim() || creating}
                 onClick={handleCreateProject}
-                className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition-all disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed"
               >
                 <Plus className="w-4 h-4 inline mr-1.5" /> {creating ? 'Creating…' : 'Create Project'}
               </button>

@@ -170,7 +170,7 @@ export default function TermsPage() {
             </div>
           </Section>
 
-          <div className="border-t border-slate-800/60 pt-6 mt-10 text-center text-xs text-slate-600">
+          <div className="border-t border-slate-800/60 pt-6 mt-10 text-center text-xs text-slate-500">
             <p>&copy; {new Date().getFullYear()} C4 Technologies. All rights reserved.</p>
             <p className="mt-1">HVAC DesignPro is a trademark of C4 Technologies.</p>
           </div>

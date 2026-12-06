@@ -1214,7 +1214,7 @@ export default function ManualJCalculator() {
               <button
                 onClick={applyZip}
                 disabled={zipCode.length !== 5}
-                className="px-5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-sm font-bold hover:bg-emerald-500/25 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                className="px-5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-sm font-bold hover:bg-emerald-500/25 transition-all disabled:bg-slate-800/60 disabled:border-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed"
               >
                 Auto-Fill
               </button>
@@ -1382,28 +1382,28 @@ export default function ManualJCalculator() {
           </div>
 
           {showExportCadDialog && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
               <div className="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-sm w-full shadow-2xl">
                 <h3 className="text-xl font-bold text-white mb-2">Export to CAD</h3>
                 <p className="text-sm text-slate-400 mb-6">Choose a layout algorithm to arrange your Manual J rooms in the 2D CAD workspace.</p>
                 
                 <div className="space-y-3 mb-6">
                   <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-700 bg-slate-800/50 cursor-pointer hover:border-emerald-500/50 transition-colors">
-                    <input type="radio" checked={layoutAlgorithm === 'horizontal_strip'} onChange={() => setLayoutAlgorithm('horizontal_strip')} className="w-5 h-5 text-emerald-500 bg-slate-900 border-slate-600 focus:ring-emerald-500" />
+                    <input type="radio" checked={layoutAlgorithm === 'horizontal_strip'} onChange={() => setLayoutAlgorithm('horizontal_strip')} className="w-5 h-5 accent-emerald-500" />
                     <div>
                       <div className="text-sm font-bold text-white">Horizontal Strip</div>
                       <div className="text-xs text-slate-400">Rooms arranged side-by-side</div>
                     </div>
                   </label>
                   <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-700 bg-slate-800/50 cursor-pointer hover:border-emerald-500/50 transition-colors">
-                    <input type="radio" checked={layoutAlgorithm === 'grid'} onChange={() => setLayoutAlgorithm('grid')} className="w-5 h-5 text-emerald-500 bg-slate-900 border-slate-600 focus:ring-emerald-500" />
+                    <input type="radio" checked={layoutAlgorithm === 'grid'} onChange={() => setLayoutAlgorithm('grid')} className="w-5 h-5 accent-emerald-500" />
                     <div>
                       <div className="text-sm font-bold text-white">Grid Layout</div>
                       <div className="text-xs text-slate-400">Rooms arranged in a square grid</div>
                     </div>
                   </label>
                   <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-700 bg-slate-800/50 cursor-pointer hover:border-emerald-500/50 transition-colors">
-                    <input type="radio" checked={layoutAlgorithm === 'l_shape'} onChange={() => setLayoutAlgorithm('l_shape')} className="w-5 h-5 text-emerald-500 bg-slate-900 border-slate-600 focus:ring-emerald-500" />
+                    <input type="radio" checked={layoutAlgorithm === 'l_shape'} onChange={() => setLayoutAlgorithm('l_shape')} className="w-5 h-5 accent-emerald-500" />
                     <div>
                       <div className="text-sm font-bold text-white">L-Shape Layout</div>
                       <div className="text-xs text-slate-400">Rooms arranged in an L-shape</div>
@@ -1711,7 +1711,7 @@ function RoomInputCard({ room, index, expanded, onToggle, onChange, onRemove, ca
         <div className="flex items-center gap-3">
           {canRemove && (
             <button onClick={e => { e.stopPropagation(); onRemove(); }}
-              className="text-xs text-slate-600 hover:text-red-400 transition-colors">Remove</button>
+              className="text-xs text-slate-500 hover:text-red-400 transition-colors">Remove</button>
           )}
           {expanded ? <ChevronUp className="w-5 h-5 text-slate-500" /> : <ChevronDown className="w-5 h-5 text-slate-500" />}
         </div>
@@ -1832,14 +1832,14 @@ function RoomInputCard({ room, index, expanded, onToggle, onChange, onRemove, ca
                       <span className="text-xs text-slate-300 flex-1">{a.label}</span>
                       <span className="text-[10px] text-orange-400 font-mono">{a.sensibleBtu}S</span>
                       {a.latentBtu !== 0 && <span className="text-[10px] text-sky-400 font-mono">{a.latentBtu}L</span>}
-                      <button onClick={() => removeAppliance(a.type)} className="text-[10px] text-slate-600 hover:text-red-400">
+                      <button onClick={() => removeAppliance(a.type)} className="text-[10px] text-slate-500 hover:text-red-400">
                         &times;
                       </button>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-[10px] text-slate-600 italic">No appliances — add from dropdown above</p>
+                <p className="text-[10px] text-slate-500 italic">No appliances — add from dropdown above</p>
               )}
             </div>
 
@@ -1856,7 +1856,7 @@ function RoomInputCard({ room, index, expanded, onToggle, onChange, onRemove, ca
                     value={room.miscDescription || ''}
                     onChange={e => onChange({ miscDescription: e.target.value })}
                     placeholder="e.g., aquarium, server"
-                    className="w-full bg-slate-900/80 border border-slate-700/50 rounded-xl py-3.5 px-4 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all min-h-[44px] placeholder:text-slate-600"
+                    className="w-full bg-slate-900/80 border border-slate-700/50 rounded-xl py-3.5 px-4 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all min-h-[44px] placeholder:text-slate-500"
                   />
                 </div>
               </div>

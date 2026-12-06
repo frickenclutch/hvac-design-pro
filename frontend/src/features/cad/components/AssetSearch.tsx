@@ -280,7 +280,7 @@ export default function AssetSearch({ isOpen, onClose }: { isOpen: boolean; onCl
             placeholder="Search walls, openings, HVAC units, rooms..."
             className="flex-1 bg-transparent text-slate-200 text-sm placeholder-slate-500 focus:outline-none"
           />
-          <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono text-slate-500 bg-slate-800 rounded border border-slate-700">
+          <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-800 rounded border border-slate-700">
             ESC
           </kbd>
           <button onClick={onClose} className="p-1 text-slate-500 hover:text-slate-300 transition-colors">

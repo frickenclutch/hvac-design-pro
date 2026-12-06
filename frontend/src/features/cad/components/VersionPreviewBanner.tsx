@@ -31,7 +31,7 @@ export default function VersionPreviewBanner({
     <div
       role="status"
       aria-live="polite"
-      className="fixed top-[72px] left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-4 py-2.5 rounded-2xl glass-panel border border-sky-500/40 shadow-[0_8px_30px_rgba(56,189,248,0.25)] backdrop-blur-xl"
+      className="fixed top-[72px] left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-4 py-2.5 rounded-2xl glass-panel bg-slate-900/95 border border-sky-500/40 shadow-[0_8px_30px_rgba(56,189,248,0.25)] backdrop-blur-xl"
     >
       <div className="w-7 h-7 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center flex-shrink-0">
         <Eye className="w-3.5 h-3.5 text-sky-300" />

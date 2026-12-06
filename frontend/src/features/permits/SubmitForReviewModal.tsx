@@ -138,7 +138,7 @@ export default function SubmitForReviewModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div className="glass-panel rounded-2xl border border-amber-500/30 max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 bg-slate-900/95 backdrop-blur-md border-b border-slate-800/60 p-5 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -335,7 +335,7 @@ export default function SubmitForReviewModal({
               )}
 
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-[10px] text-slate-600">{coverLetter.length} / 5000</span>
+                <span className="text-[10px] text-slate-500">{coverLetter.length} / 5000</span>
                 <div className="flex items-center gap-2">
                   <button onClick={onClose} className="text-slate-400 hover:text-white px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-slate-800 transition-all">
                     Cancel

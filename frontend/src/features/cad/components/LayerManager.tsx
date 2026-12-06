@@ -68,7 +68,7 @@ export default function LayerManager() {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="fixed right-6 bottom-20 z-[55] glass-panel rounded-xl p-3 border border-slate-700/50 backdrop-blur-xl bg-slate-900/70 shadow-[0_0_30px_rgba(0,0,0,0.5)] hover:border-emerald-500/40 transition-colors pointer-events-auto"
+        className="fixed right-6 bottom-20 z-[55] glass-panel rounded-xl p-3 border border-slate-700/50 backdrop-blur-xl bg-slate-900/90 shadow-[0_0_30px_rgba(0,0,0,0.5)] hover:border-emerald-500/40 transition-colors pointer-events-auto"
         title="Show Layers"
       >
         <Layers className="w-5 h-5 text-emerald-400" />
@@ -94,7 +94,7 @@ export default function LayerManager() {
         transformOrigin: 'bottom right',
       }}
     >
-      <div className={`${isFloating ? 'max-h-full' : ''} glass-panel rounded-2xl flex flex-col shadow-[0_0_50px_rgba(0,0,0,0.6)] border border-slate-700/50 backdrop-blur-xl bg-slate-900/70 overflow-hidden transition-[background,border,shadow] duration-500 relative`}>
+      <div className={`${isFloating ? 'max-h-full' : ''} glass-panel rounded-2xl flex flex-col shadow-[0_0_50px_rgba(0,0,0,0.6)] border border-slate-700/50 backdrop-blur-xl bg-slate-900/90 overflow-hidden transition-[background,border,shadow] duration-500 relative`}>
         <PanelResizeHandle edge="left" currentWidth={panelWidth} onResize={handleResize} minWidth={220} maxWidth={520} />
 
         {/* Header — doubles as the drag handle (pointerdown on a control is ignored) */}

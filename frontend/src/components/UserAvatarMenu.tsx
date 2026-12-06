@@ -124,14 +124,8 @@ export default function UserAvatarMenu({
     ? createPortal(
         <div
           ref={dropdownRef}
-          className="fixed z-[9999] w-64 rounded-xl border border-slate-700/60 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
-          style={{
-            top: pos.top,
-            left: pos.left,
-            background: 'rgba(15, 23, 42, 0.95)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-          }}
+          className="fixed z-[9999] w-64 rounded-xl border border-slate-700/60 bg-slate-900/95 backdrop-blur-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+          style={{ top: pos.top, left: pos.left }}
         >
           {/* User info header */}
           <div className="px-4 py-3 border-b border-slate-800/60">

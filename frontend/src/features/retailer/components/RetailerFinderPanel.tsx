@@ -266,7 +266,7 @@ export default function RetailerFinderPanel({ wholeHouse, conditions, onExportPd
 
           {/* Powered By */}
           <div className="text-center py-4">
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-slate-500">
               <Shield className="w-3 h-3 inline mr-1" />
               Preferred partner network powered by C4 Technologies
             </p>
@@ -308,7 +308,7 @@ function RetailerCard({ retailer, isSelected, onSelect }: {
               <p className="text-xs text-slate-500 mt-1 line-clamp-2">{retailer.description}</p>
             )}
             {retailer.hours && (
-              <p className="text-xs text-slate-600 mt-1">{retailer.hours}</p>
+              <p className="text-xs text-slate-500 mt-1">{retailer.hours}</p>
             )}
           </div>
           <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
@@ -317,9 +317,9 @@ function RetailerCard({ retailer, isSelected, onSelect }: {
                 {retailer.distanceMiles} mi
               </span>
             ) : (
-              <span className="text-xs text-slate-600">—</span>
+              <span className="text-xs text-slate-500">—</span>
             )}
-            <ChevronRight className={`w-4 h-4 transition-colors ${isSelected ? 'text-emerald-400' : 'text-slate-700'}`} />
+            <ChevronRight className={`w-4 h-4 transition-colors ${isSelected ? 'text-emerald-400' : 'text-slate-500'}`} />
           </div>
         </div>
       </button>

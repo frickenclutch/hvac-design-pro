@@ -49,7 +49,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             <div className="flex items-center gap-3">
               <a
                 href="/dashboard"
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-medium transition-colors"
               >
                 <Home className="w-4 h-4" />
                 Go to Dashboard

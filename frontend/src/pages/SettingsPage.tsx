@@ -126,7 +126,7 @@ export default function SettingsPage() {
             the Creation Portal: the same black-hole emblem, brushed-steel
             plate, and engraved ink. */}
         <header className="mb-8">
-          <div className="portal-plate portal-menu-emerge relative overflow-hidden rounded-2xl border border-slate-700/70 p-5 sm:p-6 flex items-center gap-4 sm:gap-5 shadow-[0_16px_50px_rgba(0,0,0,0.6)]">
+          <div className="portal-plate theme-scope-dark portal-menu-emerge relative overflow-hidden rounded-2xl border border-slate-700/70 p-5 sm:p-6 flex items-center gap-4 sm:gap-5 shadow-[0_16px_50px_rgba(0,0,0,0.6)]">
             <span aria-hidden className="portal-menu-sheen absolute inset-0 pointer-events-none" />
             {/* Spinning black-hole emblem — the portal trigger, at rest */}
             <div className="portal-button-metallic relative w-16 h-16 rounded-2xl overflow-hidden flex items-center justify-center shrink-0">
@@ -482,7 +482,7 @@ function SystemSection() {
           <p className="text-sm font-semibold text-white">App Version</p>
           <p className="text-xs text-slate-500">{product} PWA</p>
         </div>
-        <span className="text-xs font-mono text-slate-500 bg-slate-800 px-3 py-1 rounded-lg">v1.0.0</span>
+        <span className="text-xs font-mono text-slate-400 bg-slate-800 px-3 py-1 rounded-lg">v1.0.0</span>
       </div>
       <div className="flex items-center justify-between py-3">
         <div>
@@ -720,7 +720,7 @@ function SettingsArrangeRail({ categories, hidden, defaultOrder, onChange }: {
 
       {hiddenIds.length > 0 && (
         <>
-          <div className="mt-2 mb-0.5 px-1 text-[9px] font-mono font-bold uppercase tracking-widest text-slate-600 select-none">Hidden</div>
+          <div className="mt-2 mb-0.5 px-1 text-[9px] font-mono font-bold uppercase tracking-widest text-slate-500 select-none">Hidden</div>
           {hiddenIds.map((id) => {
             const c = meta.get(id);
             if (!c) return null;
@@ -790,7 +790,7 @@ function Section({ icon, title, children }: { icon: React.ReactNode; title: stri
         type="button"
         onClick={toggle}
         aria-expanded={isOpen}
-        className="portal-plate relative w-full px-5 py-3.5 flex items-center gap-3 text-left"
+        className="portal-plate theme-scope-dark relative w-full px-5 py-3.5 flex items-center gap-3 text-left"
       >
         <span aria-hidden className="portal-menu-sheen absolute inset-0 pointer-events-none" />
         <span className="relative z-10 w-9 h-9 rounded-xl bg-slate-900 border-2 border-slate-950/60 flex items-center justify-center shrink-0 shadow-[inset_0_1px_2px_rgba(255,255,255,0.3),0_2px_5px_rgba(0,0,0,0.5)]">
@@ -960,7 +960,7 @@ function MfaSection({ requiredForRole }: { requiredForRole: boolean }) {
               value={code}
               onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
               placeholder="000000"
-              className="w-full bg-slate-900/80 border border-slate-700/60 rounded-xl py-4 px-6 text-white text-center text-2xl font-mono tracking-[0.4em] placeholder-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
+              className="w-full bg-slate-900/80 border border-slate-700/60 rounded-xl py-4 px-6 text-white text-center text-2xl font-mono tracking-[0.4em] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
             />
           </div>
           <div className="flex gap-3">
@@ -969,7 +969,7 @@ function MfaSection({ requiredForRole }: { requiredForRole: boolean }) {
               disabled={busy || code.length !== 6}
               className="flex-1 flex items-center justify-center gap-2 bg-emerald-500 text-slate-950 py-3 rounded-xl font-bold hover:bg-emerald-400 transition-all disabled:opacity-50 min-h-[44px]"
             >
-              {busy ? <div className="w-5 h-5 border-2 border-slate-700 border-t-transparent rounded-full animate-spin" /> : 'Verify & Enable'}
+              {busy ? <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : 'Verify & Enable'}
             </button>
             <button
               onClick={() => { setPhase('idle'); setCode(''); }}
@@ -1018,15 +1018,15 @@ function MfaSection({ requiredForRole }: { requiredForRole: boolean }) {
             value={code}
             onChange={e => setCode(e.target.value.trim())}
             placeholder="Code or backup code"
-            className="w-full bg-slate-900/80 border border-slate-700/60 rounded-xl py-4 px-6 text-white text-center text-xl font-mono tracking-[0.2em] placeholder-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500/30 transition-all"
+            className="w-full bg-slate-900/80 border border-slate-700/60 rounded-xl py-4 px-6 text-white text-center text-xl font-mono tracking-[0.2em] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500/30 transition-all"
           />
           <div className="flex gap-3">
             <button
               onClick={confirmDisable}
               disabled={busy || !code}
-              className="flex-1 flex items-center justify-center gap-2 bg-red-500 text-white py-3 rounded-xl font-bold hover:bg-red-400 transition-all disabled:opacity-50 min-h-[44px]"
+              className="flex-1 flex items-center justify-center gap-2 bg-red-500 text-white py-3 rounded-xl font-bold hover:bg-red-600 transition-all disabled:opacity-50 min-h-[44px]"
             >
-              {busy ? <div className="w-5 h-5 border-2 border-red-200 border-t-transparent rounded-full animate-spin" /> : 'Disable 2FA'}
+              {busy ? <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : 'Disable 2FA'}
             </button>
             <button
               onClick={() => { setPhase('idle'); setCode(''); }}
@@ -1075,7 +1075,7 @@ function SwitchOption({ label, description, checked, onChange }: { label: string
       </div>
       <button
         onClick={() => onChange(!checked)}
-        className={`w-11 h-6 rounded-full transition-all relative ${checked ? 'bg-emerald-500' : 'bg-slate-700'}`}
+        className={`w-11 h-6 rounded-full transition-all relative ${checked ? 'bg-emerald-500' : 'bg-slate-600'}`}
       >
         <div className={`w-4.5 h-4.5 rounded-full bg-white shadow-md absolute top-0.5 transition-all ${checked ? 'left-5.5' : 'left-0.5'}`} />
       </button>
@@ -1107,7 +1107,7 @@ function StampUpload({ label, dataUrl, onUpload, onClear }: { label: string; dat
       <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFile} className="hidden" />
       {dataUrl ? (
         <div className="flex items-center gap-4">
-          <div className="w-20 h-20 rounded-xl border border-slate-700/50 bg-slate-800/50 overflow-hidden flex items-center justify-center p-1">
+          <div className="w-20 h-20 rounded-xl border border-slate-700/50 bg-white overflow-hidden flex items-center justify-center p-1">
             <img src={dataUrl} alt={label} className="max-w-full max-h-full object-contain" />
           </div>
           <div className="flex flex-col gap-2">
@@ -1122,7 +1122,7 @@ function StampUpload({ label, dataUrl, onUpload, onClear }: { label: string; dat
         >
           <Image className="w-6 h-6" />
           <span className="text-xs font-semibold">Click to upload {label.toLowerCase()}</span>
-          <span className="text-[10px] text-slate-600">PNG, JPG — Max 2MB</span>
+          <span className="text-[10px] text-slate-500">PNG, JPG — Max 2MB</span>
         </button>
       )}
     </div>
@@ -1232,7 +1232,7 @@ function AvatarField({ initials }: { initials: string }) {
             </>
           )}
         </div>
-        <p className="text-[10px] text-slate-600 mt-2">PNG, JPG, WebP, or GIF. Saved to your account — synced across your devices.</p>
+        <p className="text-[10px] text-slate-500 mt-2">PNG, JPG, WebP, or GIF. Saved to your account — synced across your devices.</p>
       </div>
       {editing && (
         <FeedbackAnnotator imageDataUrl={editing} onDone={handleDone} onCancel={() => setEditing(null)} />
@@ -1463,7 +1463,7 @@ function ProfileInput({ label, value, onChange, placeholder, readOnly }: { label
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         readOnly={readOnly}
-        className={`w-full bg-slate-900/80 border border-slate-700/50 rounded-xl px-3 py-2.5 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 ${readOnly ? 'opacity-60 cursor-not-allowed' : ''}`}
+        className={`w-full bg-slate-900/80 border border-slate-700/50 rounded-xl px-3 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 ${readOnly ? 'opacity-60 cursor-not-allowed' : ''}`}
       />
     </div>
   );
@@ -1741,7 +1741,7 @@ function TenantBrandingSection({ orgId, orgName, orgSlug }: { orgId?: string; or
               <Trash2 className="w-4 h-4" /> Remove
             </button>
           )}
-          <p className="basis-full text-[11px] text-slate-600">PNG, JPEG or WebP. A transparent PNG on a dark background works best.</p>
+          <p className="basis-full text-[11px] text-slate-500">PNG, JPEG or WebP. A transparent PNG on a dark background works best.</p>
         </div>
       </div>
 
@@ -1768,7 +1768,7 @@ function TenantBrandingSection({ orgId, orgName, orgSlug }: { orgId?: string; or
             placeholder="#0b5fa5"
             spellCheck={false}
             aria-invalid={colorInvalid}
-            className={`w-32 bg-slate-900/80 border rounded-xl px-3 py-2.5 text-sm font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 min-h-[44px] ${colorInvalid ? 'border-red-500/60' : 'border-slate-700/50'}`}
+            className={`w-32 bg-slate-900/80 border rounded-xl px-3 py-2.5 text-sm font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 min-h-[44px] ${colorInvalid ? 'border-red-500/60' : 'border-slate-700/50'}`}
           />
           {color && (
             <button onClick={() => changeColor('')}
@@ -1787,7 +1787,7 @@ function TenantBrandingSection({ orgId, orgName, orgSlug }: { orgId?: string; or
             ))}
           </div>
         )}
-        <p className="text-[11px] text-slate-600 mt-1.5">
+        <p className="text-[11px] text-slate-500 mt-1.5">
           The app builds a full palette from this one colour and keeps it readable on the dark shell. The change
           previews live; it applies to your team once you save.
         </p>
@@ -1804,7 +1804,7 @@ function TenantBrandingSection({ orgId, orgName, orgSlug }: { orgId?: string; or
         />
         <label htmlFor="tenant-white-label" className="text-sm text-slate-300">
           White-label — remove the “Powered by {PLATFORM_NAME}” line
-          <span className="block text-[11px] text-slate-600 mt-0.5">
+          <span className="block text-[11px] text-slate-500 mt-0.5">
             {canWhiteLabel
               ? 'Your tagline is shown in its place, and the browser tab carries your name.'
               : 'Available on the Enterprise plan, or when enabled for your organisation by the platform owner.'}
@@ -1829,7 +1829,7 @@ function TenantBrandingSection({ orgId, orgName, orgSlug }: { orgId?: string; or
               <Copy className="w-4 h-4" /> Copy
             </button>
           </div>
-          <p className="text-[11px] text-slate-600 mt-1.5">
+          <p className="text-[11px] text-slate-500 mt-1.5">
             Share this with your team. The sign-in page opens in your branding, and a device remembers it after the
             first sign-in. Your name, colour and logo are publicly visible on that page.
           </p>
@@ -2009,12 +2009,12 @@ function NavigationLayoutSection({ orgName }: { orgName?: string }) {
           <option value="">Platform default (Projects)</option>
           {landingOptions.map((r) => <option key={r.id} value={r.id}>{r.label.trim() || r.defaultLabel}</option>)}
         </select>
-        <p className="text-[11px] text-slate-600 mt-1.5">A member who can’t see the chosen page lands on Projects instead.</p>
+        <p className="text-[11px] text-slate-500 mt-1.5">A member who can’t see the chosen page lands on Projects instead.</p>
       </div>
 
       <div className="mt-6 space-y-4">
         <p className="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Category rails</p>
-        <p className="text-[11px] text-slate-600 -mt-2">
+        <p className="text-[11px] text-slate-500 -mt-2">
           Arrange a rail the way you want it on its own page (Arrange button), then capture it here as your
           organisation’s default. “Locked” stops members re-arranging it; unlock it first if you need to change it.
         </p>
@@ -2198,9 +2198,9 @@ function PricingEngineSection() {
             <option value="api">REST API</option>
           </select>
           <input value={epName} onChange={(e) => setEpName(e.target.value)} placeholder="Source name"
-            className="flex-1 min-w-0 bg-slate-900/70 border border-slate-700/50 rounded-xl py-2 px-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-sky-500/40" />
+            className="flex-1 min-w-0 bg-slate-900/70 border border-slate-700/50 rounded-xl py-2 px-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500/40" />
           <input value={epUrl} onChange={(e) => setEpUrl(e.target.value)} placeholder="https://supplier.example/pricing"
-            className="flex-[2] min-w-0 bg-slate-900/70 border border-slate-700/50 rounded-xl py-2 px-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-sky-500/40" />
+            className="flex-[2] min-w-0 bg-slate-900/70 border border-slate-700/50 rounded-xl py-2 px-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500/40" />
           <button disabled={busy} onClick={registerEndpoint}
             className="flex items-center justify-center gap-1.5 text-xs font-bold text-sky-400 hover:text-sky-300 bg-sky-500/10 border border-sky-500/30 px-3 py-2 rounded-xl transition-colors disabled:opacity-50">
             <Plus className="w-3.5 h-3.5" /> Register
@@ -2486,7 +2486,7 @@ function AccessPolicySection() {
         >
           {ROLE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
-        <p className="text-[11px] text-slate-600 mt-1.5">
+        <p className="text-[11px] text-slate-500 mt-1.5">
           Who can open the CAD version history and preview prior saves. Default: everyone — it's their own work.
         </p>
       </OptionGroup>
@@ -2499,7 +2499,7 @@ function AccessPolicySection() {
         >
           {ROLE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
-        <p className="text-[11px] text-slate-600 mt-1.5">
+        <p className="text-[11px] text-slate-500 mt-1.5">
           Who can roll a drawing back to a prior version. Default: admin only — restore overwrites current work.
         </p>
       </OptionGroup>
@@ -2512,7 +2512,7 @@ function AccessPolicySection() {
         >
           {ROLE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
-        <p className="text-[11px] text-slate-600 mt-1.5">
+        <p className="text-[11px] text-slate-500 mt-1.5">
           Who can open the audit log and per-entity activity views. Default: admin only — it's an oversight tool.
           Below this threshold the surface is hidden entirely, not degraded.
         </p>
@@ -2674,7 +2674,7 @@ function NotificationPolicySection() {
               value={policy[m.kind]}
               onChange={(v) => setPolicy((p) => ({ ...p, [m.kind]: v as PolicyMode }))}
             />
-            <p className="text-[11px] text-slate-600 mt-1.5">{m.description}</p>
+            <p className="text-[11px] text-slate-500 mt-1.5">{m.description}</p>
           </OptionGroup>
         ))}
       </div>

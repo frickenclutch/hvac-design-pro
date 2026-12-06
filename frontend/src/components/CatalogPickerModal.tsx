@@ -151,7 +151,7 @@ export default function CatalogPickerModal({ allowedTypes, mode, onSelect, onClo
                 <li key={row.id}>
                   <button
                     onClick={() => { onSelect(row); onClose(); }}
-                    className="w-full text-left glass-panel rounded-2xl border border-slate-700/60 hover:border-emerald-500/40 hover:bg-emerald-500/5 transition-all p-4 min-h-[44px]"
+                    className="w-full text-left glass-panel rounded-2xl border border-slate-700/60 hover:border-emerald-500/40 hover:bg-linear-to-r hover:from-emerald-500/10 hover:to-emerald-500/10 transition-all p-4 min-h-[44px]"
                   >
                     <div className="flex items-start justify-between gap-3 mb-1">
                       <span className="text-sm font-bold text-white">{row.model || row.name}</span>

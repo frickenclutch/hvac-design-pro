@@ -24,7 +24,7 @@ export function SecureInput({ label, icon, ...props }: SecureInputProps) {
           )}
           <input 
             {...props} 
-            className="w-full bg-transparent border-none text-white px-4 py-4 text-base focus:outline-none placeholder:text-slate-700 font-medium"
+            className="w-full bg-transparent border-none text-white px-4 py-4 text-base focus:outline-none placeholder:text-slate-500 font-medium"
           />
           <div className="pr-4 text-slate-800 group-focus-within:text-slate-600 transition-colors opacity-0 group-focus-within:opacity-100 transition-opacity">
             <Lock className="w-3.5 h-3.5" />
@@ -72,7 +72,7 @@ export function PasskeyButton({ onClick, loading }: { onClick: () => void; loadi
     <button 
       onClick={onClick}
       disabled={loading}
-      className="w-full flex items-center justify-center gap-4 py-4 px-6 rounded-2xl bg-white text-slate-950 font-bold hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] transition-all transform hover:-translate-y-1 active:scale-95 disabled:opacity-50"
+      className="w-full flex items-center justify-center gap-4 py-4 px-6 rounded-2xl bg-slate-100 text-slate-950 font-bold hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] transition-all transform hover:-translate-y-1 active:scale-95 disabled:opacity-50"
     >
       <Fingerprint className="w-5 h-5 text-slate-900" />
       <span>{loading ? "Initializing..." : "Continue with Passkey"}</span>

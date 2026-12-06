@@ -155,7 +155,7 @@ export default function DemoPage() {
               }`}
             />
           ))}
-          <span className="ml-auto text-xs text-slate-600 font-mono">{currentStep + 1} / {STEPS.length}</span>
+          <span className="ml-auto text-xs text-slate-500 font-mono">{currentStep + 1} / {STEPS.length}</span>
         </div>
       </div>
 
@@ -271,29 +271,29 @@ function DemoVisual({ type }: { type: string; color: string }) {
             ))}
           </div>
           <div className="flex-1 p-4 min-h-[280px] relative">
-            <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, #475569 1px, transparent 1px)', backgroundSize: '16px 16px' }} />
+            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle,_var(--color-slate-600)_1px,_transparent_1px)] bg-[length:16px_16px]" />
             <svg className="w-full h-full" viewBox="0 0 300 240">
               {/* Outer walls */}
-              <rect x="30" y="20" width="240" height="200" fill="none" stroke="#34d399" strokeWidth="3" />
+              <rect x="30" y="20" width="240" height="200" fill="none" className="stroke-emerald-400" strokeWidth="3" />
               {/* Interior wall */}
-              <line x1="150" y1="20" x2="150" y2="140" stroke="#34d399" strokeWidth="2" />
-              <line x1="150" y1="170" x2="150" y2="220" stroke="#34d399" strokeWidth="2" />
+              <line x1="150" y1="20" x2="150" y2="140" className="stroke-emerald-400" strokeWidth="2" />
+              <line x1="150" y1="170" x2="150" y2="220" className="stroke-emerald-400" strokeWidth="2" />
               {/* Door opening */}
-              <path d="M 150 140 Q 175 140 175 165" fill="none" stroke="#60a5fa" strokeWidth="1.5" strokeDasharray="4 2" />
+              <path d="M 150 140 Q 175 140 175 165" fill="none" className="stroke-blue-400" strokeWidth="1.5" strokeDasharray="4 2" />
               {/* Windows */}
-              <line x1="80" y1="20" x2="120" y2="20" stroke="#60a5fa" strokeWidth="4" />
-              <line x1="200" y1="20" x2="240" y2="20" stroke="#60a5fa" strokeWidth="4" />
+              <line x1="80" y1="20" x2="120" y2="20" className="stroke-blue-400" strokeWidth="4" />
+              <line x1="200" y1="20" x2="240" y2="20" className="stroke-blue-400" strokeWidth="4" />
               {/* Room labels */}
-              <text x="70" y="125" fill="#94a3b8" fontSize="11" fontFamily="monospace">Living Room</text>
-              <text x="65" y="145" fill="#64748b" fontSize="9" fontFamily="monospace">14' x 12'</text>
-              <text x="175" y="85" fill="#94a3b8" fontSize="11" fontFamily="monospace">Bedroom</text>
-              <text x="185" y="105" fill="#64748b" fontSize="9" fontFamily="monospace">12' x 10'</text>
+              <text x="70" y="125" className="fill-slate-400" fontSize="11" fontFamily="monospace">Living Room</text>
+              <text x="65" y="145" className="fill-slate-500" fontSize="9" fontFamily="monospace">14' x 12'</text>
+              <text x="175" y="85" className="fill-slate-400" fontSize="11" fontFamily="monospace">Bedroom</text>
+              <text x="185" y="105" className="fill-slate-500" fontSize="9" fontFamily="monospace">12' x 10'</text>
               {/* Dimension line */}
-              <line x1="30" y1="235" x2="270" y2="235" stroke="#475569" strokeWidth="0.5" />
-              <text x="130" y="248" fill="#475569" fontSize="8" fontFamily="monospace">26'-0"</text>
+              <line x1="30" y1="235" x2="270" y2="235" className="stroke-slate-600" strokeWidth="0.5" />
+              <text x="130" y="248" className="fill-slate-500" fontSize="8" fontFamily="monospace">26'-0"</text>
               {/* HVAC unit */}
-              <rect x="55" y="185" width="20" height="20" rx="2" fill="#059669" fillOpacity="0.3" stroke="#34d399" strokeWidth="1" />
-              <text x="80" y="200" fill="#34d399" fontSize="7" fontFamily="monospace">3-ton</text>
+              <rect x="55" y="185" width="20" height="20" rx="2" className="fill-emerald-600/30 stroke-emerald-400" strokeWidth="1" />
+              <text x="80" y="200" className="fill-emerald-400" fontSize="7" fontFamily="monospace">3-ton</text>
             </svg>
           </div>
         </div>
@@ -317,16 +317,16 @@ function DemoVisual({ type }: { type: string; color: string }) {
           <div key={r.room} className="flex items-center justify-between py-2 border-b border-slate-800/40 last:border-0">
             <div>
               <p className="text-sm font-medium text-white">{r.room}</p>
-              <p className="text-[10px] text-slate-600">{r.area}</p>
+              <p className="text-[10px] text-slate-500">{r.area}</p>
             </div>
             <div className="flex gap-4 text-right">
               <div>
                 <p className="text-xs text-sky-400 font-mono font-bold">{r.cool}</p>
-                <p className="text-[9px] text-slate-600">BTU/h cool</p>
+                <p className="text-[9px] text-slate-500">BTU/h cool</p>
               </div>
               <div>
                 <p className="text-xs text-orange-400 font-mono font-bold">{r.heat}</p>
-                <p className="text-[9px] text-slate-600">BTU/h heat</p>
+                <p className="text-[9px] text-slate-500">BTU/h heat</p>
               </div>
             </div>
           </div>
@@ -338,7 +338,7 @@ function DemoVisual({ type }: { type: string; color: string }) {
             <span className="text-sm text-orange-400 font-mono font-bold">17,550 BTU/h</span>
           </div>
         </div>
-        <p className="text-[10px] text-slate-600 text-center pt-1">Equipment: 2-ton heat pump (SEER2 16.0 / HSPF2 9.5)</p>
+        <p className="text-[10px] text-slate-500 text-center pt-1">Equipment: 2-ton heat pump (SEER2 16.0 / HSPF2 9.5)</p>
       </div>
     );
   }
@@ -386,7 +386,7 @@ function DemoVisual({ type }: { type: string; color: string }) {
           <span className="text-sm font-bold text-white">Estimated Total</span>
           <span className="text-lg text-amber-400 font-mono font-bold">$11,600</span>
         </div>
-        <p className="text-[10px] text-slate-600 text-center">Range: $9,800 — $13,400 depending on region</p>
+        <p className="text-[10px] text-slate-500 text-center">Range: $9,800 — $13,400 depending on region</p>
       </div>
     );
   }
@@ -395,15 +395,15 @@ function DemoVisual({ type }: { type: string; color: string }) {
     return (
       <div className="glass-panel rounded-2xl border border-violet-500/20 p-6 flex flex-col items-center justify-center min-h-[300px]">
         <div className="w-48 bg-white rounded-lg shadow-2xl p-4 mb-4">
-          <div className="h-2 w-24 bg-slate-200 rounded mb-2" />
-          <div className="h-1.5 w-32 bg-slate-100 rounded mb-3" />
-          <div className="h-20 bg-slate-50 rounded border border-slate-200 mb-2 flex items-center justify-center">
-            <Building2 className="w-8 h-8 text-slate-300" />
+          <div className="h-2 w-24 bg-gray-200 rounded mb-2" />
+          <div className="h-1.5 w-32 bg-gray-100 rounded mb-3" />
+          <div className="h-20 bg-gray-50 rounded border border-gray-200 mb-2 flex items-center justify-center">
+            <Building2 className="w-8 h-8 text-gray-300" />
           </div>
           <div className="space-y-1">
-            <div className="h-1 w-full bg-slate-100 rounded" />
-            <div className="h-1 w-3/4 bg-slate-100 rounded" />
-            <div className="h-1 w-5/6 bg-slate-100 rounded" />
+            <div className="h-1 w-full bg-gray-100 rounded" />
+            <div className="h-1 w-3/4 bg-gray-100 rounded" />
+            <div className="h-1 w-5/6 bg-gray-100 rounded" />
           </div>
         </div>
         <p className="text-slate-500 text-xs text-center max-w-xs">Multi-page PDF with floor plans, room schedules, thermal summaries, and cost breakdowns. One-click export.</p>

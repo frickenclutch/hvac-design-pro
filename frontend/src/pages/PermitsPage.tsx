@@ -74,7 +74,7 @@ const STATUS_PALETTE: Record<string, { bg: string; text: string; border: string;
   withdrawn:         { bg: 'bg-slate-700/40',    text: 'text-slate-400',    border: 'border-slate-600/40',    label: 'Withdrawn',         icon: <EyeOff className="w-3 h-3" /> },
   suspended:         { bg: 'bg-yellow-500/10',   text: 'text-yellow-300',   border: 'border-yellow-500/30',   label: 'Suspended',         icon: <PauseCircle className="w-3 h-3" /> },
   revoked:           { bg: 'bg-rose-500/15',     text: 'text-rose-300',     border: 'border-rose-500/40',     label: 'Revoked',           icon: <Ban className="w-3 h-3" /> },
-  expired:           { bg: 'bg-zinc-700/50',     text: 'text-zinc-300',     border: 'border-zinc-500/40',     label: 'Expired',           icon: <CalendarClock className="w-3 h-3" /> },
+  expired:           { bg: 'bg-slate-700/50',    text: 'text-slate-300',    border: 'border-slate-500/40',    label: 'Expired',           icon: <CalendarClock className="w-3 h-3" /> },
 };
 
 function StatusChip({ status }: { status: string }) {
@@ -254,7 +254,7 @@ function PermitList() {
         {/* Metallic hero — the same brushed plate as Settings / Team, in
             Permits' amber authority identity; refresh control docks right. */}
         <header className="mb-8">
-          <div className="portal-plate portal-menu-emerge relative overflow-hidden rounded-2xl border border-slate-700/70 p-5 sm:p-6 flex items-center gap-4 sm:gap-5 flex-wrap shadow-[0_16px_50px_rgba(0,0,0,0.6)]">
+          <div className="portal-plate theme-scope-dark portal-menu-emerge relative overflow-hidden rounded-2xl border border-slate-700/70 p-5 sm:p-6 flex items-center gap-4 sm:gap-5 flex-wrap shadow-[0_16px_50px_rgba(0,0,0,0.6)]">
             <span aria-hidden className="portal-menu-sheen absolute inset-0 pointer-events-none" />
             <div className="portal-button-metallic relative w-16 h-16 rounded-2xl overflow-hidden flex items-center justify-center shrink-0">
               <span aria-hidden className="portal-ring-metallic absolute inset-[-50%]" />
@@ -585,7 +585,7 @@ function PermitsArrangeRail({ folders, hidden, defaultOrder, onChange }: {
 
       {hiddenIds.length > 0 && (
         <>
-          <div className="mt-2 mb-0.5 px-1 text-[9px] font-mono font-bold uppercase tracking-widest text-slate-600 select-none">Hidden</div>
+          <div className="mt-2 mb-0.5 px-1 text-[9px] font-mono font-bold uppercase tracking-widest text-slate-500 select-none">Hidden</div>
           {hiddenIds.map((id) => {
             const c = meta.get(id);
             if (!c) return null;
@@ -697,7 +697,7 @@ function SubmissionCard({ s, isAuthority, myOrgId, onOpen }: {
             : `To ${s.authority_org_name ?? 'unknown'}${s.authority_title ? ` · ${s.authority_title}` : ''}`}
         </span>
         {s.submission_type && (
-          <span className="font-mono uppercase tracking-wider text-[9px] text-slate-600">
+          <span className="font-mono uppercase tracking-wider text-[9px] text-slate-500">
             {s.submission_type.replace(/_/g, ' ')}
           </span>
         )}
@@ -727,7 +727,7 @@ function Section({ icon, title, subtitle, action, accent = 'neutral', children }
   const body = accent === 'amber' ? 'bg-amber-500/[0.03]' : 'bg-slate-900/60';
   return (
     <section className={`rounded-2xl border ${ring} overflow-hidden shadow-[0_10px_36px_rgba(0,0,0,0.45)]`}>
-      <header className="portal-plate relative px-5 py-3.5 flex items-center gap-3">
+      <header className="portal-plate theme-scope-dark relative px-5 py-3.5 flex items-center gap-3">
         <span aria-hidden className="portal-menu-sheen absolute inset-0 pointer-events-none" />
         <span className={`relative z-10 w-9 h-9 rounded-xl bg-slate-900 border-2 border-slate-950/60 flex items-center justify-center shrink-0 ${iconColor} shadow-[inset_0_1px_2px_rgba(255,255,255,0.3),0_2px_5px_rgba(0,0,0,0.5)]`}>
           {icon}
@@ -1031,11 +1031,11 @@ function LifecycleTimeline({ transitions }: { transitions: Transition[] }) {
                     {prettyStatus(t.to_status)}
                   </span>
                   {t.automated === 1 && (
-                    <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-500/15 text-zinc-300 border border-zinc-500/30">
+                    <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-300 border border-slate-500/30">
                       auto
                     </span>
                   )}
-                  <span className="text-[10px] text-slate-600 font-mono ml-auto">
+                  <span className="text-[10px] text-slate-500 font-mono ml-auto">
                     {new Date(t.created_at).toLocaleString()}
                   </span>
                 </div>
@@ -1096,7 +1096,7 @@ function DetailHero({ submission, project, canViewAudit, loading, onRefresh, onA
 
   return (
     <header className="mb-6">
-      <div className="portal-plate portal-menu-emerge relative overflow-hidden rounded-2xl border border-slate-700/70 p-5 sm:p-6 shadow-[0_16px_50px_rgba(0,0,0,0.6)]">
+      <div className="portal-plate theme-scope-dark portal-menu-emerge relative overflow-hidden rounded-2xl border border-slate-700/70 p-5 sm:p-6 shadow-[0_16px_50px_rgba(0,0,0,0.6)]">
         <span aria-hidden className="portal-menu-sheen absolute inset-0 pointer-events-none" />
         <div className="relative z-10 flex items-start gap-4 flex-wrap">
           <div className="portal-button-metallic relative w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center shrink-0">
@@ -1389,7 +1389,7 @@ function AuthorityActions({ submission, decisionDraft, setDecisionDraft, permitN
                 <CalendarClock className="w-3.5 h-3.5" /> Save
               </button>
             </div>
-            <p className="text-[10px] text-slate-600 mt-1">
+            <p className="text-[10px] text-slate-500 mt-1">
               The scheduled sweep auto-expires permits whose expiration has passed (every 5 min). Cleared by submitting an empty value via API.
             </p>
           </div>
@@ -1512,7 +1512,7 @@ function CommentThread({ comments, sessionUserId, isAuthority, showInternal, set
         isAuthority && internalCount > 0 ? (
           <button
             onClick={() => setShowInternal(!showInternal)}
-            className="text-[10px] font-mono text-slate-400 hover:text-amber-300 transition-colors"
+            className="text-[10px] font-mono metal-ink opacity-80 hover:opacity-100 transition-opacity"
           >
             {showInternal ? 'Hide' : 'Show'} {internalCount} internal
           </button>
@@ -1527,7 +1527,7 @@ function CommentThread({ comments, sessionUserId, isAuthority, showInternal, set
             const isMine = c.author_user_id === sessionUserId;
             const author = [c.author_first_name, c.author_last_name].filter(Boolean).join(' ') || 'A user';
             return (
-              <div key={c.id} className={`glass-panel rounded-xl border p-4 ${c.is_internal ? 'border-amber-500/30 bg-amber-500/5' : 'border-slate-800/60'}`}>
+              <div key={c.id} className={`glass-panel rounded-xl border p-4 ${c.is_internal ? 'border-amber-500/30! bg-linear-to-r from-amber-500/10 to-amber-500/10' : 'border-slate-800/60'}`}>
                 <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
                   <div className="flex items-center gap-2 text-xs text-slate-400">
                     <span className="font-bold text-white">{author}</span>
@@ -1540,7 +1540,7 @@ function CommentThread({ comments, sessionUserId, isAuthority, showInternal, set
                     )}
                     {isMine && <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-400">you</span>}
                   </div>
-                  <span className="text-[10px] text-slate-600 font-mono">
+                  <span className="text-[10px] text-slate-500 font-mono">
                     {new Date(c.created_at).toLocaleString()}
                   </span>
                 </div>
@@ -1561,7 +1561,7 @@ function CommentThread({ comments, sessionUserId, isAuthority, showInternal, set
         />
         <div className="flex items-center justify-between mt-2 gap-2 flex-wrap">
           <div className="flex items-center gap-3">
-            <span className="text-[10px] text-slate-600">{draft.length} / 5000</span>
+            <span className="text-[10px] text-slate-500">{draft.length} / 5000</span>
             {isAuthority && (
               <label className="text-[10px] text-slate-500 flex items-center gap-1.5 cursor-pointer">
                 <input

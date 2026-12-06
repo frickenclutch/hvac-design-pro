@@ -481,7 +481,7 @@ export default function AedAnalysis() {
         {/* Action Buttons */}
         <div className="flex gap-3">
           <button onClick={handleCalculate}
-            className="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold text-sm hover:brightness-110 transition-all min-h-[44px]">
+            className="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-semibold text-sm hover:brightness-110 transition-all min-h-[44px]">
             <BarChart3 className="w-4 h-4" /> Run AED Check
           </button>
           <button onClick={handleReset}
@@ -543,7 +543,7 @@ export default function AedAnalysis() {
                       <span className="text-xs text-slate-400 w-12 text-right font-mono">{h.label}</span>
                       <div className="flex-1 h-6 bg-slate-800/50 rounded-md overflow-hidden">
                         <div
-                          className={`h-full rounded-md transition-all ${isPeak ? 'bg-gradient-to-r from-orange-500 to-red-500' : 'bg-gradient-to-r from-amber-500/60 to-amber-400/40'}`}
+                          className={`h-full rounded-md transition-all ${isPeak ? 'bg-gradient-to-r from-orange-500 to-red-500' : 'bg-gradient-to-r from-amber-500/60 to-amber-500/30'}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -557,7 +557,7 @@ export default function AedAnalysis() {
               <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
                 <div className="w-3 h-3 rounded bg-gradient-to-r from-orange-500 to-red-500" />
                 <span>Peak hour</span>
-                <div className="w-3 h-3 rounded bg-gradient-to-r from-amber-500/60 to-amber-400/40 ml-3" />
+                <div className="w-3 h-3 rounded bg-gradient-to-r from-amber-500/60 to-amber-500/30 ml-3" />
                 <span>Normal hours</span>
                 <span className="ml-auto">Threshold: 130% of average (dashed)</span>
               </div>

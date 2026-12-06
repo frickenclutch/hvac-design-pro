@@ -90,7 +90,7 @@ export default function TransferRequestNotice() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed top-0 left-1/2 -translate-x-1/2 z-[60] mt-2 glass-panel rounded-xl border border-sky-500/50 bg-sky-500/10 px-4 py-2.5 flex flex-wrap items-center gap-3 shadow-lg shadow-sky-500/10 max-w-[calc(100vw-2rem)]"
+      className="fixed top-0 left-1/2 -translate-x-1/2 z-[60] mt-2 glass-panel rounded-xl border border-sky-500/50 bg-slate-900/95 bg-gradient-to-r from-sky-500/10 to-sky-500/10 px-4 py-2.5 flex flex-wrap items-center gap-3 shadow-lg shadow-sky-500/10 max-w-[calc(100vw-2rem)]"
     >
       <ArrowRightLeft className="w-4 h-4 text-sky-400 flex-shrink-0" />
       <span className="text-xs text-sky-200">

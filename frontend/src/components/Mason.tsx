@@ -2128,7 +2128,7 @@ export default function Mason({ context }: MasonProps) {
       <div
         onPointerDown={onHeaderDragStart}
         onDoubleClick={resetPosition}
-        className="flex items-center justify-between p-4 border-b border-slate-800 bg-gradient-to-r from-slate-900/80 to-amber-950/20 flex-shrink-0 cursor-grab active:cursor-grabbing select-none touch-none"
+        className="flex items-center justify-between p-4 border-b border-slate-800 bg-gradient-to-r from-slate-900/80 to-amber-500/10 flex-shrink-0 cursor-grab active:cursor-grabbing select-none touch-none"
         title="Drag to move · double-click to re-dock"
       >
         <div className="flex items-center gap-2">
@@ -2218,7 +2218,7 @@ export default function Mason({ context }: MasonProps) {
 
             {/* Quick calculators */}
             <div className="pt-3 border-t border-slate-800/50 pl-9">
-              <p className="text-[10px] text-slate-600 uppercase tracking-widest font-bold mb-2">Quick Calculators</p>
+              <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold mb-2">Quick Calculators</p>
               <div className="flex gap-2 flex-wrap">
                 {quickCalcs.map(calc => (
                   <button
@@ -2255,7 +2255,7 @@ export default function Mason({ context }: MasonProps) {
                           onChange={e => setCalcValues(prev => ({ ...prev, [field.name]: parseFloat(e.target.value) || 0 }))}
                           className="flex-1 bg-slate-900 border border-slate-700 text-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-500/50 transition-colors"
                         />
-                        {field.unit && <span className="text-[10px] text-slate-600 w-8 flex-shrink-0">{field.unit}</span>}
+                        {field.unit && <span className="text-[10px] text-slate-500 w-8 flex-shrink-0">{field.unit}</span>}
                       </div>
                     ))}
                     <button
@@ -2379,7 +2379,7 @@ export default function Mason({ context }: MasonProps) {
                 onChange={e => setFeedbackText(e.target.value)}
                 placeholder="Describe the issue or suggestion... (Ctrl+V to paste images)"
                 rows={3}
-                className="w-full bg-slate-950/80 border border-slate-700 text-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-500/50 transition-colors placeholder:text-slate-600 resize-none"
+                className="w-full bg-slate-950/80 border border-slate-700 text-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-500/50 transition-colors placeholder:text-slate-500 resize-none"
               />
 
               {/* File attachments */}
@@ -2415,8 +2415,8 @@ export default function Mason({ context }: MasonProps) {
                         <Paperclip className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
                       )}
                       <span className="text-[10px] text-slate-400 flex-1 truncate">{file.name}</span>
-                      <span className="text-[9px] text-slate-600 flex-shrink-0">{(file.size / 1024).toFixed(0)}KB</span>
-                      <button onClick={() => setFeedbackFiles(prev => prev.filter((_, j) => j !== i))} className="text-slate-600 hover:text-red-400 flex-shrink-0">
+                      <span className="text-[9px] text-slate-500 flex-shrink-0">{(file.size / 1024).toFixed(0)}KB</span>
+                      <button onClick={() => setFeedbackFiles(prev => prev.filter((_, j) => j !== i))} className="text-slate-500 hover:text-red-400 flex-shrink-0">
                         <Trash2 className="w-3 h-3" />
                       </button>
                     </div>
@@ -2442,7 +2442,7 @@ export default function Mason({ context }: MasonProps) {
                 >
                   <Paperclip className="w-3.5 h-3.5" /> Upload File
                 </button>
-                <span className="text-[9px] text-slate-700 ml-auto">or drag & drop / Ctrl+V</span>
+                <span className="text-[9px] text-slate-500 ml-auto">or drag & drop / Ctrl+V</span>
               </div>
 
               {/* Error message */}
@@ -2498,7 +2498,7 @@ export default function Mason({ context }: MasonProps) {
                     setFeedbackSending(false);
                   }
                 }}
-                className="w-full py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold hover:bg-amber-500/20 transition-all disabled:opacity-30"
+                className="w-full py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold hover:bg-amber-500/20 transition-all disabled:opacity-60 disabled:text-slate-500 disabled:border-slate-700 disabled:bg-slate-800/40"
               >
                 {feedbackSending ? (
                   <span className="animate-pulse">Sending...</span>
@@ -2526,7 +2526,7 @@ export default function Mason({ context }: MasonProps) {
                   : context === 'manual-s' ? "Ask about equipment selection, or type /import..."
                   : "Ask Mason about HVAC, or type /status..."
                 }
-                className="w-full bg-slate-950/80 border border-slate-700 text-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-amber-500/50 transition-colors placeholder:text-slate-600"
+                className="w-full bg-slate-950/80 border border-slate-700 text-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-amber-500/50 transition-colors placeholder:text-slate-500"
               />
               {input === '/' && (
                 <div className="absolute bottom-full mb-2 left-0 w-48 bg-slate-800 border border-slate-700 rounded-xl shadow-xl overflow-hidden py-1 z-10 animate-in fade-in slide-in-from-bottom-2 duration-200">
@@ -2545,7 +2545,7 @@ export default function Mason({ context }: MasonProps) {
             <button
               type="submit"
               disabled={!input.trim()}
-              className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+              className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 transition-colors disabled:opacity-60 disabled:text-slate-500 disabled:border-slate-700 disabled:bg-slate-800/40 disabled:cursor-not-allowed"
             >
               <Send className="w-4 h-4" />
             </button>

@@ -1384,11 +1384,13 @@ export default function CadCanvas() {
 
         // Create inline text input overlay
         const overlay = document.createElement('div');
+        overlay.className = 'theme-scope-dark';
         overlay.style.cssText = `position:fixed;left:${screenX}px;top:${screenY}px;z-index:9999;`;
         const input = document.createElement('input');
         input.type = 'text';
         input.placeholder = 'Label';
-        input.style.cssText = `background:rgba(15,23,42,0.95);color:#e2e8f0;border:1px solid rgba(52,211,153,0.5);border-radius:6px;padding:4px 8px;font-size:14px;font-family:sans-serif;outline:none;min-width:120px;box-shadow:0 0 15px rgba(16,185,129,0.2);`;
+        input.className = 'bg-slate-900/95 text-slate-200 placeholder-slate-400 border border-emerald-400/50 shadow-[0_0_15px_rgb(var(--accent-glow-strong-rgb)/0.2)]';
+        input.style.cssText = `border-radius:6px;padding:4px 8px;font-size:14px;font-family:sans-serif;outline:none;min-width:120px;`;
         overlay.appendChild(input);
         document.body.appendChild(overlay);
         labelOverlayRef.current = overlay;
@@ -2010,14 +2012,14 @@ export default function CadCanvas() {
           <button
             onClick={() => dropInputRef.current?.click()}
             onContextMenu={handleDropzoneContextMenu}
-            className="pointer-events-auto flex flex-col items-center gap-3 px-12 py-10 rounded-3xl border-2 border-dashed border-slate-600/70 bg-slate-900/60 backdrop-blur-sm text-slate-400 hover:border-sky-500/60 hover:text-slate-200 hover:bg-slate-900/80 transition-all min-h-[44px] min-w-[44px]"
+            className="pointer-events-auto flex flex-col items-center gap-3 px-12 py-10 rounded-3xl border-2 border-dashed border-slate-600/70 bg-slate-900/90 backdrop-blur-sm text-slate-400 hover:border-sky-500/60 hover:text-slate-200 hover:bg-slate-900/95 transition-all min-h-[44px] min-w-[44px]"
             aria-label="Upload blueprints — drag files here, click to browse, or paste from the clipboard"
           >
             <svg className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
             </svg>
             <span className="text-base font-semibold">Drop blueprints here</span>
-            <span className="text-xs text-slate-500">PDF, PNG, JPG — multiple files welcome · click to browse · Ctrl+V or right-click to paste</span>
+            <span className="text-xs text-slate-400">PDF, PNG, JPG — multiple files welcome · click to browse · Ctrl+V or right-click to paste</span>
           </button>
           <input
             ref={dropInputRef}

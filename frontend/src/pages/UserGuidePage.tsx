@@ -234,15 +234,15 @@ const sections: GuideSection[] = [
       <div className="space-y-3">
         <p>Layers let you control what's visible and what's locked.</p>
         <div className="space-y-1.5">
-          <LayerRow color="text-emerald-400" name="Walls" desc="Structural walls" />
-          <LayerRow color="text-sky-400" name="Openings" desc="Windows & doors" />
-          <LayerRow color="text-violet-400" name="HVAC" desc="Equipment & registers" />
-          <LayerRow color="text-pink-400" name="Piping" desc="Refrigerant, condensate, gas lines" />
-          <LayerRow color="text-blue-400" name="Ducts (Supply)" desc="Supply duct runs" />
-          <LayerRow color="text-red-400" name="Ducts (Return)" desc="Return duct runs" />
-          <LayerRow color="text-orange-400" name="Radiant Systems" desc="Radiant loops & panels" />
-          <LayerRow color="text-amber-400" name="Annotations" desc="Labels, dimensions, notes" />
-          <LayerRow color="text-slate-400" name="Underlay" desc="Imported floor plan images" />
+          <LayerRow color="bg-emerald-400" name="Walls" desc="Structural walls" />
+          <LayerRow color="bg-sky-400" name="Openings" desc="Windows & doors" />
+          <LayerRow color="bg-violet-400" name="HVAC" desc="Equipment & registers" />
+          <LayerRow color="bg-pink-400" name="Piping" desc="Refrigerant, condensate, gas lines" />
+          <LayerRow color="bg-blue-400" name="Ducts (Supply)" desc="Supply duct runs" />
+          <LayerRow color="bg-red-400" name="Ducts (Return)" desc="Return duct runs" />
+          <LayerRow color="bg-orange-400" name="Radiant Systems" desc="Radiant loops & panels" />
+          <LayerRow color="bg-amber-400" name="Annotations" desc="Labels, dimensions, notes" />
+          <LayerRow color="bg-slate-400" name="Underlay" desc="Imported floor plan images" />
         </div>
         <p className="text-xs text-slate-500">Toggle the <Eye className="w-3 h-3 inline" /> icon to show/hide. Click the <Lock className="w-3 h-3 inline" /> icon to prevent edits on a layer.</p>
       </div>
@@ -806,7 +806,7 @@ export default function UserGuidePage() {
               Advanced Mode
             </button>
           </div>
-          <span className="text-xs text-slate-600">
+          <span className="text-xs text-slate-500">
             {mode === 'easy' ? 'Step-by-step instructions for getting started' : 'Technical details, store architecture, and internals'}
           </span>
         </div>
@@ -841,7 +841,7 @@ export default function UserGuidePage() {
 
         {/* Footer */}
         <div className="mt-10 text-center">
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-slate-500">
             HVAC DesignPro v1.0.0 — Need help? Open Mason in the CAD workspace or submit feedback.
           </p>
         </div>
@@ -918,7 +918,7 @@ function ToolCard({ shortcut, name, desc }: { shortcut: string; name: string; de
 function LayerRow({ color, name, desc }: { color: string; name: string; desc: string }) {
   return (
     <div className="flex items-center gap-3 py-1.5 px-3 rounded-lg bg-slate-800/20">
-      <div className={`w-2 h-2 rounded-full ${color.replace('text-', 'bg-')}`} />
+      <div className={`w-2 h-2 rounded-full ${color}`} />
       <span className="text-xs font-semibold text-white w-20">{name}</span>
       <span className="text-xs text-slate-500">{desc}</span>
     </div>

@@ -96,7 +96,7 @@ export default function VerifyEmailPage() {
 
         <div className="space-y-4">
           <SecurityBadge />
-          <p className="text-[10px] text-slate-600 font-bold uppercase tracking-widest pl-2">
+          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest pl-2">
             Email verification protects your account and ensures data integrity.
           </p>
         </div>
@@ -149,7 +149,7 @@ export default function VerifyEmailPage() {
                   value={code}
                   onChange={e => handleCodeChange(e.target.value)}
                   placeholder="000000"
-                  className="w-full bg-slate-800/80 border border-slate-700/60 rounded-2xl py-5 px-6 text-white text-center text-3xl font-mono tracking-[0.5em] placeholder-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
+                  className="w-full bg-slate-800/80 border border-slate-700/60 rounded-2xl py-5 px-6 text-white text-center text-3xl font-mono tracking-[0.5em] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
                 />
               </div>
 
@@ -159,7 +159,7 @@ export default function VerifyEmailPage() {
                 className="w-full bg-emerald-500 text-slate-950 py-4 rounded-2xl font-bold text-lg hover:bg-emerald-400 hover:shadow-[0_0_30px_rgb(var(--accent-glow-strong-rgb)/0.3)] transition-all transform hover:-translate-y-1 active:scale-95 shadow-xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
               >
                 {authLoading ? (
-                  <div className="w-5 h-5 border-2 border-slate-700 border-t-transparent rounded-full animate-spin" />
+                  <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>Verify Email <ArrowRight className="w-5 h-5" /></>
                 )}
@@ -169,7 +169,7 @@ export default function VerifyEmailPage() {
             {/* Resend */}
             <div className="mt-8 text-center">
               {resendCooldown > 0 ? (
-                <p className="text-sm text-slate-600 font-medium">
+                <p className="text-sm text-slate-500 font-medium">
                   Resend code in <span className="text-slate-400 font-bold">{resendCooldown}s</span>
                 </p>
               ) : (

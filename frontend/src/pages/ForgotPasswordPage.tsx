@@ -101,7 +101,7 @@ export default function ForgotPasswordPage() {
 
         <div className="space-y-4">
           <SecurityBadge />
-          <p className="text-[10px] text-slate-600 font-bold uppercase tracking-widest pl-2">
+          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest pl-2">
             Password reset codes expire after 15 minutes for your protection.
           </p>
         </div>
@@ -146,7 +146,7 @@ export default function ForgotPasswordPage() {
                       required
                       autoComplete="email"
                       autoFocus
-                      className="w-full bg-slate-800/80 border border-slate-700/60 rounded-2xl py-4 pl-12 pr-4 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
+                      className="w-full bg-slate-800/80 border border-slate-700/60 rounded-2xl py-4 pl-12 pr-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
                     />
                   </div>
                 </div>
@@ -157,7 +157,7 @@ export default function ForgotPasswordPage() {
                   className="w-full bg-slate-100 text-slate-950 py-4 rounded-2xl font-bold text-lg hover:bg-white hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] transition-all transform hover:-translate-y-1 active:scale-95 shadow-xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                 >
                   {authLoading ? (
-                    <div className="w-5 h-5 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" />
+                    <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>Send Reset Code <ArrowRight className="w-5 h-5" /></>
                   )}
@@ -208,7 +208,7 @@ export default function ForgotPasswordPage() {
                     value={code}
                     onChange={e => handleCodeChange(e.target.value)}
                     placeholder="000000"
-                    className="w-full bg-slate-800/80 border border-slate-700/60 rounded-2xl py-4 px-6 text-white text-center text-2xl font-mono tracking-[0.4em] placeholder-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
+                    className="w-full bg-slate-800/80 border border-slate-700/60 rounded-2xl py-4 px-6 text-white text-center text-2xl font-mono tracking-[0.4em] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
                   />
                 </div>
 
@@ -223,7 +223,7 @@ export default function ForgotPasswordPage() {
                       onChange={e => setNewPassword(e.target.value)}
                       placeholder="Create a new password"
                       autoComplete="new-password"
-                      className="w-full bg-slate-800/80 border border-slate-700/60 rounded-2xl py-4 pl-12 pr-12 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
+                      className="w-full bg-slate-800/80 border border-slate-700/60 rounded-2xl py-4 pl-12 pr-12 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/30 transition-all"
                     />
                     <button type="button" onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-400 transition-colors" tabIndex={-1}>
@@ -246,7 +246,7 @@ export default function ForgotPasswordPage() {
                       onChange={e => setConfirmPassword(e.target.value)}
                       placeholder="Confirm new password"
                       autoComplete="new-password"
-                      className={`w-full bg-slate-800/80 border rounded-2xl py-4 pl-12 pr-4 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all ${confirmPassword && confirmPassword !== newPassword ? 'border-red-500/60' : 'border-slate-700/60'}`}
+                      className={`w-full bg-slate-800/80 border rounded-2xl py-4 pl-12 pr-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all ${confirmPassword && confirmPassword !== newPassword ? 'border-red-500/60' : 'border-slate-700/60'}`}
                     />
                   </div>
                   {confirmPassword && confirmPassword !== newPassword && (
@@ -260,7 +260,7 @@ export default function ForgotPasswordPage() {
                   className="w-full bg-emerald-500 text-slate-950 py-4 rounded-2xl font-bold text-lg hover:bg-emerald-400 hover:shadow-[0_0_30px_rgb(var(--accent-glow-strong-rgb)/0.3)] transition-all transform hover:-translate-y-1 active:scale-95 shadow-xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                 >
                   {authLoading ? (
-                    <div className="w-5 h-5 border-2 border-slate-700 border-t-transparent rounded-full animate-spin" />
+                    <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>Reset Password <ArrowRight className="w-5 h-5" /></>
                   )}
@@ -270,7 +270,7 @@ export default function ForgotPasswordPage() {
               {/* Resend */}
               <div className="mt-6 text-center">
                 {resendCooldown > 0 ? (
-                  <p className="text-sm text-slate-600 font-medium">
+                  <p className="text-sm text-slate-500 font-medium">
                     Resend code in <span className="text-slate-400 font-bold">{resendCooldown}s</span>
                   </p>
                 ) : (

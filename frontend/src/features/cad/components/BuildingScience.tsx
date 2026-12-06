@@ -305,12 +305,12 @@ export default function BuildingScience({
                           <div className="flex items-center gap-1.5">
                             <Flame className="w-3 h-3 text-orange-400" />
                             <span className="text-[10px] text-orange-300 font-mono">{fmtBtu(room.result.heatingBtu)}</span>
-                            <span className="text-[9px] text-slate-600">BTU/hr</span>
+                            <span className="text-[9px] text-slate-500">BTU/hr</span>
                           </div>
                           <div className="flex items-center gap-1.5">
                             <Snowflake className="w-3 h-3 text-sky-400" />
                             <span className="text-[10px] text-sky-300 font-mono">{fmtBtu(room.result.coolingBtuTotal)}</span>
-                            <span className="text-[9px] text-slate-600">BTU/hr</span>
+                            <span className="text-[9px] text-slate-500">BTU/hr</span>
                           </div>
                         </div>
 
@@ -334,11 +334,11 @@ export default function BuildingScience({
                         {/* Breakdown mini-chart */}
                         <div className="mt-2 grid grid-cols-5 gap-1">
                           {[
-                            { label: 'Wall', val: room.result.breakdown.wallLoss, color: '#22c55e' },
-                            { label: 'Win', val: room.result.breakdown.windowLoss, color: '#38bdf8' },
-                            { label: 'Ceil', val: room.result.breakdown.ceilingLoss, color: '#a78bfa' },
-                            { label: 'Floor', val: room.result.breakdown.floorLoss, color: '#f59e0b' },
-                            { label: 'Infil', val: room.result.breakdown.infiltrationSensible, color: '#64748b' },
+                            { label: 'Wall', val: room.result.breakdown.wallLoss, bar: 'bg-green-500', text: 'text-green-500' },
+                            { label: 'Win', val: room.result.breakdown.windowLoss, bar: 'bg-sky-400', text: 'text-sky-400' },
+                            { label: 'Ceil', val: room.result.breakdown.ceilingLoss, bar: 'bg-violet-400', text: 'text-violet-400' },
+                            { label: 'Floor', val: room.result.breakdown.floorLoss, bar: 'bg-amber-500', text: 'text-amber-500' },
+                            { label: 'Infil', val: room.result.breakdown.infiltrationSensible, bar: 'bg-slate-400', text: 'text-slate-400' },
                           ].map(item => {
                             const total = room.result!.heatingBtu || 1;
                             const pct = Math.round((item.val / total) * 100);
@@ -346,16 +346,14 @@ export default function BuildingScience({
                               <div key={item.label} className="text-center">
                                 <div className="h-8 flex items-end justify-center mb-0.5">
                                   <div
-                                    className="w-4 rounded-t"
+                                    className={`w-4 rounded-t opacity-70 ${item.bar}`}
                                     style={{
                                       height: `${Math.max(2, (pct / 100) * 32)}px`,
-                                      backgroundColor: item.color,
-                                      opacity: 0.7,
                                     }}
                                   />
                                 </div>
                                 <div className="text-[8px] text-slate-500">{item.label}</div>
-                                <div className="text-[8px] font-mono" style={{ color: item.color }}>{pct}%</div>
+                                <div className={`text-[8px] font-mono ${item.text}`}>{pct}%</div>
                               </div>
                             );
                           })}
@@ -514,7 +512,7 @@ export default function BuildingScience({
 
         {/* Footer */}
         <div className="px-4 py-2 border-t border-slate-800/60 bg-slate-900/80">
-          <div className="flex items-center justify-between text-[9px] text-slate-600">
+          <div className="flex items-center justify-between text-[9px] text-slate-500">
             <span>ACCA Manual J 8th Ed. · ASHRAE 90.1</span>
             <span className="font-mono">{walls.length}W · {windows.length}O · {rooms.length}R</span>
           </div>

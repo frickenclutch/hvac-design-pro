@@ -27,7 +27,7 @@ export default function ImpersonationBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed top-0 left-1/2 -translate-x-1/2 z-[60] mt-2 glass-panel rounded-xl border border-amber-500/50 bg-amber-500/10 px-4 py-2 flex items-center gap-3 shadow-lg shadow-amber-500/10 max-w-[calc(100vw-2rem)]"
+      className="fixed top-0 left-1/2 -translate-x-1/2 z-[60] mt-2 glass-panel rounded-xl border border-amber-500/50 bg-slate-900/95 bg-gradient-to-r from-amber-500/10 to-amber-500/10 px-4 py-2 flex items-center gap-3 shadow-lg shadow-amber-500/10 max-w-[calc(100vw-2rem)]"
     >
       <Eye className="w-4 h-4 text-amber-400 flex-shrink-0" />
       <span className="text-xs font-semibold text-amber-200 truncate">
