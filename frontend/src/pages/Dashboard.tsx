@@ -301,6 +301,19 @@ export default function Dashboard() {
     window.addEventListener('pointerup', onUp);
   }, []);
 
+  // ── Whole-tile open ────────────────────────────────────────────────────
+  // Clicking anywhere on a tile that isn't its own control (buttons, links,
+  // inputs, the drag handle) opens the workspace — same destination as the
+  // "Open Workspace" link, which stays the keyboard/screen-reader path.
+  const onTileClick = (e: React.MouseEvent<HTMLDivElement>, projectId: string) => {
+    if (editingId === projectId) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('a, button, input, select, textarea, [data-no-tile-open]')) return;
+    // Don't hijack a text selection (e.g. copying the address).
+    if (window.getSelection()?.toString()) return;
+    navigate(`/project/${projectId}/cad`);
+  };
+
   // ── Sorted + filtered projects ─────────────────────────────────────────
   const sortedProjects = layout.order
     .map(id => projects.find(p => p.id === id))
@@ -410,7 +423,8 @@ export default function Dashboard() {
               <div
                 key={proj.id}
                 data-project-id={proj.id}
-                className={`glass-panel rounded-3xl transition-all duration-200 group relative ${
+                onClick={e => onTileClick(e, proj.id)}
+                className={`glass-panel rounded-3xl transition-all duration-200 group relative ${isEditing ? '' : 'cursor-pointer'} ${
                   isDragging ? 'opacity-50 scale-[1.02] ring-2 ring-emerald-500/40 shadow-[0_0_30px_rgba(0,0,0,0.5)] z-50' : ''
                 } ${isDropTarget ? 'ring-2 ring-emerald-500/60 ring-offset-2 ring-offset-slate-950' : ''
                 } ${isCollapsed ? '' : 'hover:border-emerald-500/30'}`}
@@ -419,6 +433,7 @@ export default function Dashboard() {
                 <div className={`flex items-center gap-3 ${isCollapsed ? 'px-5 py-3' : 'px-6 pt-5 pb-2'}`}>
                   {/* Drag handle */}
                   <div
+                    data-no-tile-open
                     onPointerDown={e => onDragStart(e, proj.id)}
                     className="cursor-grab active:cursor-grabbing p-1 rounded-md text-slate-600 hover:text-slate-400 hover:bg-slate-800/50 transition-colors touch-none"
                     title="Drag to reorder"
