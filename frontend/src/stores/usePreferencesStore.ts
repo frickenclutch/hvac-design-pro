@@ -44,6 +44,8 @@ export const DEFAULT_PANEL_SIZES: PanelSizes = {
   floorsPos: null,
 };
 
+export type StoreMode = 'auto' | 'precise' | 'picked';
+
 export interface UserPreferences {
   theme: ThemeMode;
   density: UIDensity;
@@ -110,6 +112,14 @@ export interface UserPreferences {
   permitsLastCategory: string;
 
   sidebarCollapsed: boolean;
+  /** Show the weather orb beside the brand mark. */
+  weatherOrb: boolean;
+  /** How "my store" is chosen for the tagline line and the weather:
+   *  `auto` = the network's location (no prompt), `precise` = this device's
+   *  location (browser permission), `picked` = the store in `storePickId`. */
+  storeMode: StoreMode;
+  /** The store the member picked as theirs (a tenant store-location id). */
+  storePickId: string | null;
   gridSnap: boolean;
   gridSpacing: number;       // px per foot
   defaultCeilingHeight: number;
@@ -192,6 +202,9 @@ const defaults: UserPreferences = {
   permitsNavHidden: [],
   permitsLastCategory: '',
   sidebarCollapsed: false,
+  weatherOrb: true,
+  storeMode: 'auto',
+  storePickId: null,
   gridSnap: true,
   gridSpacing: 40,
   defaultCeilingHeight: 9,

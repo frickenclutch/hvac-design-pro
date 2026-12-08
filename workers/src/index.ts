@@ -13,6 +13,7 @@ import { feedbackRoutes } from './routes/feedback';
 import { platformRoutes } from './routes/platform';
 import { brandingRoutes, platformBrandingRoutes, orgLogoPublicRoutes, publicBrandingRoutes } from './routes/branding';
 import { navLayoutRoutes } from './routes/navLayout';
+import { locationRoutes } from './routes/locations';
 import { forumRoutes } from './routes/forum';
 import { permitRoutes } from './routes/permits';
 import { auditRoutes } from './routes/audit';
@@ -41,6 +42,10 @@ export interface Env {
   /** Anthropic API key for the Logarithmic Extraction Tool (LET) — set via
    *  `wrangler secret put ANTHROPIC_API_KEY`. Unset → /api/ai/* returns 503. */
   ANTHROPIC_API_KEY?: string;
+  /** Optional User-Agent sent to api.weather.gov for the shell's weather orb
+   *  (their API asks callers to identify themselves). Unset → a built-in
+   *  default naming this app. See utils/weather.ts. */
+  WEATHER_USER_AGENT?: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -132,6 +137,7 @@ app.use('/api/*', async (c, next) => {
 });
 app.route('/api/org/branding', brandingRoutes);
 app.route('/api/org/nav-layout', navLayoutRoutes);
+app.route('/api/org/locations', locationRoutes);
 app.route('/api/org', orgRoutes);
 // Admin-configured per-org real pricing (CSV live; webhook/api registered).
 // Reads (/status, /items) open to any member; writes admin-gated. Org-scoped.

@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { usePreferencesStore, preferenceDefaults, type ThemeMode, type UIDensity, type UnitSystem, type EngineVersion, type MetalFinish, type UserPreferences } from '../stores/usePreferencesStore';
-import { Palette, Ruler, Grid3X3, Monitor, RotateCcw, Accessibility, FileText, Stamp, Upload, Trash2, Image, Building2, User, Save, BadgeCheck, ShieldCheck, Lock, Copy, Check, KeyRound, AlertCircle, Pencil, HardDrive, ChevronDown, ChevronUp, Search, X, ArrowUpDown, GripVertical, Minus, Plus, ListFilter, Tag, Webhook, Bell } from 'lucide-react';
+import { Palette, Ruler, Grid3X3, Monitor, RotateCcw, Accessibility, FileText, Stamp, Upload, Trash2, Image, Building2, User, Save, BadgeCheck, ShieldCheck, Lock, Copy, Check, KeyRound, AlertCircle, Pencil, HardDrive, ChevronDown, ChevronUp, Search, X, ArrowUpDown, GripVertical, Minus, Plus, ListFilter, Tag, Webhook, Bell, MapPin, LocateFixed } from 'lucide-react';
 import { api, type PricingSourceRow } from '../lib/api';
 import A11yPanel from '../components/accessibility/A11yPanel';
 import TotpQr from '../components/TotpQr';
@@ -15,6 +15,9 @@ import { avatarUrl, downscaleImage } from '../utils/avatar';
 import { useBrandingStore, orgLogoUrl, PLATFORM_NAME, useProductName } from '../stores/useBrandingStore';
 import { buildPalette, normalizeHex, SHADES } from '../lib/tenantTheme';
 import { useNavLayoutStore } from '../stores/useNavLayoutStore';
+import { useLocalContextStore } from '../stores/useLocalContextStore';
+import { formatStoreLine, type OrgLocations, type StoreLocation } from '../lib/storeLocations';
+import { getUserLocation } from '../features/retailer/utils/geolocation';
 import { effectiveRail, resolveSidebar, defaultNavLayout, NAV_LABEL_MAX, PINNED_NAV_ID, type ResolvedNavItem, type RailName, type RailMode } from '../lib/navLayout';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
@@ -275,6 +278,7 @@ function AppearanceSection() {
       </OptionGroup>
       <SwitchOption label="Animations" description="Smooth transitions and motion effects" checked={prefs.animationsEnabled} onChange={(v) => prefs.update({ animationsEnabled: v })} />
       <SwitchOption label="Tooltips" description="Show helpful tooltips on hover" checked={prefs.showTooltips} onChange={(v) => prefs.update({ showTooltips: v })} />
+      <SwitchOption label="Weather orb" description="Current outdoor conditions and temperature beside the brand mark" checked={prefs.weatherOrb} onChange={(v) => prefs.update({ weatherOrb: v })} />
       <div className="pt-4 border-t border-slate-800/60">
         <MetalFinishPicker />
       </div>
@@ -543,7 +547,7 @@ function buildSettingsCategories(ctx: RegistryCtx): SettingsCategoryEntry[] {
       { id: 'access-policy', title: 'Access Policy', icon: <Lock className="w-5 h-5 text-amber-400" />, keywords: ['access', 'audit', 'version history', 'roles', 'permissions', 'policy'], visible: isAdmin || isL0, node: <AccessPolicySection /> },
     ] },
     { id: 'appearance', title: 'Appearance', icon: <Palette className="w-4 h-4" />, sections: [
-      { id: 'appearance', title: 'Appearance', icon: <Palette className="w-5 h-5 text-violet-400" />, keywords: ['theme', 'dark', 'light', 'midnight', 'density', 'metal', 'finish', 'animation', 'tooltip', 'color'], visible: true, prefKeys: ['theme', 'density', 'animationsEnabled', 'showTooltips', 'metalFinish'], node: <AppearanceSection /> },
+      { id: 'appearance', title: 'Appearance', icon: <Palette className="w-5 h-5 text-violet-400" />, keywords: ['theme', 'dark', 'light', 'midnight', 'density', 'metal', 'finish', 'animation', 'tooltip', 'color', 'weather', 'orb', 'temperature'], visible: true, prefKeys: ['theme', 'density', 'animationsEnabled', 'showTooltips', 'metalFinish', 'weatherOrb'], node: <AppearanceSection /> },
     ] },
     { id: 'notifications', title: 'Notifications', icon: <Bell className="w-4 h-4" />, sections: [
       { id: 'notification-preferences', title: 'Notification Preferences', icon: <Bell className="w-5 h-5 text-cyan-400" />, keywords: ['notification', 'notifications', 'alerts', 'bell', 'mute', 'do not disturb', 'dnd', 'calc', 'permit', 'team', 'community', 'security', 'system'], visible: !!ctx.user, node: <NotificationPreferencesSection /> },
@@ -567,6 +571,7 @@ function buildSettingsCategories(ctx: RegistryCtx): SettingsCategoryEntry[] {
     { id: 'organization', title: 'Organization', icon: <Building2 className="w-4 h-4" />, sections: [
       { id: 'org-profile', title: 'Organisation Profile', icon: <Building2 className="w-5 h-5 text-emerald-400" />, keywords: ['organisation', 'organization', 'company', 'tenant', 'profile'], visible: true, node: <OrgProfileSection token={ctx.token} orgId={ctx.organisation?.id} /> },
       { id: 'tenant-branding', title: 'Tenant Branding', icon: <Palette className="w-5 h-5 text-emerald-400" />, keywords: ['brand', 'branding', 'logo', 'theme', 'color', 'colour', 'white label', 'white-label', 'tenant', 'company name', 'customize'], visible: isAdmin || isL0, node: <TenantBrandingSection orgId={ctx.organisation?.id} orgName={ctx.organisation?.name} orgSlug={ctx.organisation?.slug} /> },
+      { id: 'store-locations', title: 'Store Locations', icon: <MapPin className="w-5 h-5 text-emerald-400" />, keywords: ['store', 'stores', 'location', 'locations', 'branch', 'branches', 'store number', 'tagline', 'weather', 'temperature', 'forecast', 'nearest', 'address', 'tenant'], visible: isAdmin || isL0, node: <StoreLocationsSection orgName={ctx.organisation?.name} /> },
       { id: 'navigation-layout', title: 'Navigation Layout', icon: <ArrowUpDown className="w-5 h-5 text-emerald-400" />, keywords: ['navigation', 'nav', 'layout', 'sidebar', 'menu', 'reorder', 'rename', 'hide', 'landing', 'home page', 'default', 'lock', 'customize', 'tenant'], visible: isAdmin || isL0, node: <NavigationLayoutSection orgName={ctx.organisation?.name} /> },
       { id: 'backup', title: 'Legacy Archive & Backup', icon: <HardDrive className="w-5 h-5 text-amber-400" />, keywords: ['backup', 'archive', 'synology', 'nas', 'webhook'], visible: isAdmin, node: <SynologyBackupSection orgId={ctx.organisation?.id} /> },
       { id: 'authority', title: 'Authority Profile', icon: <ShieldCheck className="w-5 h-5 text-amber-400" />, keywords: ['authority', 'permit', 'jurisdiction', 'inspector', 'reviewer'], visible: isAdmin, node: <AuthorityProfileSection /> },
@@ -1840,6 +1845,233 @@ function TenantBrandingSection({ orgId, orgName, orgSlug }: { orgId?: string; or
         <button onClick={save} disabled={saving}
           className="flex items-center gap-2 bg-emerald-500/10 text-emerald-400 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-emerald-500/20 border border-emerald-500/30 transition-all disabled:opacity-50 min-h-[44px]">
           <Save className="w-4 h-4" /> {saving ? 'Saving…' : 'Save branding'}
+        </button>
+      </div>
+    </Section>
+  );
+}
+
+// ── Store Locations (admin / L0) ───────────────────────────────────────────
+// The tenant's branches. With the switch on, the tagline slot under the brand
+// name shows each member the store nearest to them, and the weather orb shows
+// the weather at that store. Stored and validated by the server
+// (organisations.settings.locations); a row saved without coordinates is
+// located from its address there. PRESENTATION ONLY — a member's store is a
+// label, never an access decision.
+interface StoreRow {
+  key: string;
+  id?: string;
+  number: string;
+  name: string;
+  address: string;
+  city: string;
+  state: string;
+  zip: string;
+  lat: string;
+  lng: string;
+}
+
+const MAX_STORE_ROWS = 200;
+let storeRowSeq = 0;
+const newStoreRow = (): StoreRow => ({ key: `new-${++storeRowSeq}`, number: '', name: '', address: '', city: '', state: '', zip: '', lat: '', lng: '' });
+const toStoreRow = (s: StoreLocation): StoreRow => ({
+  key: s.id, id: s.id, number: s.number ?? '', name: s.name, address: s.address ?? '', city: s.city ?? '',
+  state: s.state ?? '', zip: s.zip ?? '', lat: s.lat === null ? '' : String(s.lat), lng: s.lng === null ? '' : String(s.lng),
+});
+
+/** '' → null (look it up); a number in range → that number; anything else → NaN. */
+function parseCoord(v: string, limit: number): number | null {
+  const t = v.trim();
+  if (!t) return null;
+  const n = Number(t);
+  return Number.isFinite(n) && Math.abs(n) <= limit ? n : NaN;
+}
+
+function StoreLocationsSection({ orgName }: { orgName?: string }) {
+  const loadLocations = useLocalContextStore((s) => s.loadLocations);
+  const adoptLocations = useLocalContextStore((s) => s.adoptLocations);
+  const whiteLabel = useBrandingStore((s) => s.branding.whiteLabel);
+
+  const [rows, setRows] = useState<StoreRow[]>([]);
+  const [showInTagline, setShowInTagline] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [locatingKey, setLocatingKey] = useState<string | null>(null);
+
+  const seed = (l: OrgLocations) => {
+    setRows(l.stores.map(toStoreRow));
+    setShowInTagline(l.showInTagline);
+  };
+
+  // Load the server copy once, then seed the form from it.
+  useEffect(() => {
+    let cancelled = false;
+    void loadLocations().then(() => {
+      if (!cancelled) seed(useLocalContextStore.getState().locations);
+    });
+    return () => { cancelled = true; };
+  }, [loadLocations]);
+
+  const patchRow = (key: string, patch: Partial<StoreRow>) =>
+    setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+  // Changing where a store is invalidates where it was found.
+  const patchAddress = (key: string, patch: Partial<StoreRow>) => patchRow(key, { ...patch, lat: '', lng: '' });
+
+  const locateRow = async (key: string) => {
+    setLocatingKey(key);
+    try {
+      const here = await getUserLocation();
+      patchRow(key, { lat: here.lat.toFixed(5), lng: here.lng.toFixed(5) });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Could not read this device’s location.');
+    } finally {
+      setLocatingKey(null);
+    }
+  };
+
+  const save = async () => {
+    const stores = [];
+    for (const [i, r] of rows.entries()) {
+      const label = r.name.trim() || `Store ${i + 1}`;
+      if (!r.name.trim()) { toast.error(`Store ${i + 1} needs a name.`); return; }
+      const lat = parseCoord(r.lat, 90);
+      const lng = parseCoord(r.lng, 180);
+      if (Number.isNaN(lat) || Number.isNaN(lng) || (lat === null) !== (lng === null)) {
+        toast.error(`${label}: enter both a latitude and a longitude (like 44.6945 and -75.4863), or leave both blank.`);
+        return;
+      }
+      stores.push({
+        ...(r.id ? { id: r.id } : {}),
+        number: r.number.trim() || null,
+        name: r.name.trim(),
+        address: r.address.trim() || null,
+        city: r.city.trim() || null,
+        state: r.state.trim().toUpperCase() || null,
+        zip: r.zip.trim() || null,
+        lat,
+        lng,
+      });
+    }
+    setSaving(true);
+    try {
+      const res = await api.setLocations({ showInTagline, stores });
+      adoptLocations(res.locations);
+      seed(useLocalContextStore.getState().locations);
+      if (res.unlocated.length > 0) {
+        toast.info(`Saved. ${res.unlocated.length} ${res.unlocated.length === 1 ? 'store has' : 'stores have'} no coordinates yet — the address could not be located. Add coordinates so members can be matched to ${res.unlocated.length === 1 ? 'it' : 'them'}.`);
+      } else {
+        toast.success('Store locations saved — your team will see them within a few minutes.');
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to save store locations');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Section icon={<MapPin className="w-5 h-5 text-emerald-400" />} title="Store Locations">
+      <p className="text-xs text-slate-500 mb-4">
+        List {orgName || 'your organisation'}’s stores. Each member is matched to the store nearest them, and the weather
+        orb beside your name shows the weather there. The match uses their network’s location, with no prompt; from the
+        orb a member can pick their store themselves, or use their device’s location instead. Member locations are
+        never stored.
+      </p>
+
+      <div className="flex items-start gap-3 mb-5">
+        <input
+          id="store-tagline"
+          type="checkbox"
+          checked={showInTagline}
+          onChange={(e) => setShowInTagline(e.target.checked)}
+          className="mt-1 w-5 h-5 rounded accent-emerald-500"
+        />
+        <label htmlFor="store-tagline" className="text-sm text-slate-300">
+          Show each member’s store in place of the tagline
+          <span className="block text-[11px] text-slate-500 mt-0.5">
+            {whiteLabel
+              ? 'Members see a line like “#12 · Ogdensburg” under your name. Your tagline shows when no store is near them.'
+              : 'The tagline line appears on white-labelled organisations. Until then, a member’s store is shown in the weather orb’s panel.'}
+          </span>
+        </label>
+      </div>
+
+      <div className="space-y-3">
+        {rows.length === 0 && (
+          <p className="text-sm text-slate-500 border border-dashed border-slate-700/60 rounded-xl px-4 py-5 text-center">
+            No stores yet. Add your first one below.
+          </p>
+        )}
+        {rows.map((r, i) => {
+          const located = r.lat.trim() !== '' && r.lng.trim() !== '';
+          const canLookUp = !!r.address.trim() && (!!r.zip.trim() || (!!r.city.trim() && !!r.state.trim()));
+          const title = r.name.trim() ? formatStoreLine({ number: r.number.trim() || null, name: r.name.trim() }) : `Store ${i + 1}`;
+          return (
+            <fieldset key={r.key} className="rounded-xl border border-slate-700/60 bg-slate-900/40 p-4">
+              <legend className="sr-only">{title}</legend>
+              <div className="flex items-center gap-2 mb-3">
+                <MapPin className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden />
+                <p className="text-sm font-semibold text-slate-200 truncate flex-1">{title}</p>
+                {!located && (
+                  <span className="text-[11px] font-semibold text-amber-400 border border-amber-500/30 bg-amber-500/10 rounded-full px-2 py-0.5 shrink-0">
+                    {canLookUp ? 'Looked up on save' : 'Needs an address or coordinates'}
+                  </span>
+                )}
+                <button onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} aria-label={`Remove ${title}`}
+                  className="flex items-center justify-center text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl min-w-[44px] min-h-[44px] transition-colors">
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
+                <div className="col-span-1 sm:col-span-2">
+                  <ProfileInput label="Store #" value={r.number} onChange={(v) => patchRow(r.key, { number: v.slice(0, 12) })} placeholder="12" />
+                </div>
+                <div className="col-span-1 sm:col-span-4">
+                  <ProfileInput label="Name" value={r.name} onChange={(v) => patchRow(r.key, { name: v.slice(0, 60) })} placeholder="Ogdensburg" />
+                </div>
+                <div className="col-span-2 sm:col-span-6">
+                  <ProfileInput label="Street address" value={r.address} onChange={(v) => patchAddress(r.key, { address: v.slice(0, 120) })} placeholder="123 Main St" />
+                </div>
+                <div className="col-span-2 sm:col-span-3">
+                  <ProfileInput label="City" value={r.city} onChange={(v) => patchAddress(r.key, { city: v.slice(0, 60) })} />
+                </div>
+                <div className="col-span-1 sm:col-span-1">
+                  <ProfileInput label="State" value={r.state} onChange={(v) => patchAddress(r.key, { state: v.slice(0, 2).toUpperCase() })} placeholder="NY" />
+                </div>
+                <div className="col-span-1 sm:col-span-2">
+                  <ProfileInput label="ZIP" value={r.zip} onChange={(v) => patchAddress(r.key, { zip: v.slice(0, 10) })} />
+                </div>
+                <div className="col-span-1 sm:col-span-2">
+                  <ProfileInput label="Latitude" value={r.lat} onChange={(v) => patchRow(r.key, { lat: v.slice(0, 12) })} placeholder="From address" />
+                </div>
+                <div className="col-span-1 sm:col-span-2">
+                  <ProfileInput label="Longitude" value={r.lng} onChange={(v) => patchRow(r.key, { lng: v.slice(0, 12) })} placeholder="From address" />
+                </div>
+                <div className="col-span-2 sm:col-span-2 flex items-end">
+                  <button onClick={() => void locateRow(r.key)} disabled={locatingKey !== null}
+                    className="flex w-full items-center justify-center gap-2 text-slate-300 border border-slate-700/60 px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-800 transition-all disabled:opacity-50 min-h-[44px]">
+                    <LocateFixed className="w-4 h-4" /> {locatingKey === r.key ? 'Locating…' : 'I’m at this store'}
+                  </button>
+                </div>
+              </div>
+            </fieldset>
+          );
+        })}
+      </div>
+
+      <p className="text-[11px] text-slate-500 mt-3">
+        Leave the coordinates blank and the street address is looked up with the US Census Bureau’s geocoder when you
+        save. If an address can’t be found (rural routes sometimes can’t), enter the coordinates, or stand in the store
+        and use “I’m at this store”. Weather comes from the US National Weather Service, so it covers US locations.
+      </p>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
+        <button onClick={() => setRows((rs) => [...rs, newStoreRow()])} disabled={rows.length >= MAX_STORE_ROWS}
+          className="flex items-center gap-2 bg-slate-800/60 text-slate-200 border border-slate-700/60 px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition-all disabled:opacity-50 min-h-[44px]">
+          <Plus className="w-4 h-4" /> Add store
+        </button>
+        <button onClick={save} disabled={saving}
+          className="flex items-center gap-2 bg-emerald-500/10 text-emerald-400 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-emerald-500/20 border border-emerald-500/30 transition-all disabled:opacity-50 min-h-[44px]">
+          <Save className="w-4 h-4" /> {saving ? 'Saving…' : 'Save stores'}
         </button>
       </div>
     </Section>

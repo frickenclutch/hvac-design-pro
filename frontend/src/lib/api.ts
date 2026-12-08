@@ -18,6 +18,7 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
  */
 import type { TenantBranding } from '../stores/useBrandingStore';
 import type { NavLayout, RailDefault, RailName, SidebarItemLayout } from './navLayout';
+import type { OrgLocations, StoreLocation } from './storeLocations';
 
 export interface TenantBrandingResponse {
   branding: TenantBranding;
@@ -959,6 +960,48 @@ class ApiClient {
       method: 'PUT',
       body: JSON.stringify(patch),
     });
+  }
+
+  // ── Tenant store locations + local weather ──────────────────────────────
+  // The tenant's branch list (any member may GET; only the tenant admin or L0
+  // may PUT) and "which store am I at, and what's the weather there". The
+  // server answers /here from the network's location unless `storeId` names
+  // the member's own pick. Presentation only — never a gate.
+  async getLocations() {
+    return this.request<{ locations: OrgLocations; canEdit: boolean }>('/api/org/locations');
+  }
+
+  async setLocations(patch: {
+    showInTagline?: boolean;
+    stores?: (Omit<StoreLocation, 'id'> & { id?: string })[];
+  }) {
+    return this.request<{ locations: OrgLocations; canEdit: boolean; unlocated: string[] }>('/api/org/locations', {
+      method: 'PUT',
+      body: JSON.stringify(patch),
+    });
+  }
+
+  /** Decoration, so it deliberately does NOT go through request(): a weather
+   *  lookup that fails must never toast, retry, or touch session state. A 401
+   *  here is left for the next real request to handle. Resolves `undefined`
+   *  when the server could not be reached or refused. */
+  async getLocalContext(opts: { storeId?: string | null; auto?: boolean; weather: boolean }): Promise<unknown | undefined> {
+    const token = this.getToken();
+    if (!token) return undefined;
+    const params = new URLSearchParams();
+    if (opts.storeId) params.set('store', opts.storeId);
+    if (opts.auto === false) params.set('auto', '0');
+    if (!opts.weather) params.set('weather', '0');
+    const qs = params.toString();
+    try {
+      const res = await fetch(`${API_BASE}/api/org/locations/here${qs ? `?${qs}` : ''}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return undefined;
+      return await res.json() as unknown;
+    } catch {
+      return undefined;
+    }
   }
 
   // ── Notification policy (per-tenant, admin-set) ─────────────────────────
