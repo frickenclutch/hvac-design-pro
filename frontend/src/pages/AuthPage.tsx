@@ -4,6 +4,7 @@ import { useAuthStore } from '../features/auth/store/useAuthStore';
 import { SecurityBadge } from '../features/auth/components/SecurityComponents';
 import { Compass, Mail, Lock, ArrowRight, Eye, EyeOff, AlertCircle, Play } from 'lucide-react';
 import { useBrandingStore, orgLogoUrl, PLATFORM_NAME } from '../stores/useBrandingStore';
+import { useLogoSrc } from '../lib/useLogoSrc';
 
 export default function AuthPage() {
   const { login, ssoMicrosoft, ssoCloudflare, authError, authLoading, clearError } = useAuthStore();
@@ -17,7 +18,7 @@ export default function AuthPage() {
   // palette is already painted by the store; this is the name and logo.
   const signIn = useBrandingStore((s) => s.signIn);
   const branding = useBrandingStore((s) => s.branding);
-  const tenantLogo = signIn ? orgLogoUrl(signIn.orgId, branding.logoKey) : null;
+  const tenantLogo = useLogoSrc(signIn ? orgLogoUrl(signIn.orgId, branding.logoKey) : null, branding.logoKey);
   const tenantSubline = signIn ? (branding.whiteLabel ? branding.tagline : `Powered by ${PLATFORM_NAME}`) : null;
 
   const handleSubmit = async (e: React.FormEvent) => {

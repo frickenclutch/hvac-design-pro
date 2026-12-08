@@ -46,7 +46,7 @@ export const DEFAULT_BRANDING: TenantBranding = {
 };
 
 const HEX_RE = /^#[0-9a-f]{6}$/;
-const LOGO_FILE_RE = /^[A-Za-z0-9_-]{1,64}\.(png|jpg|webp)$/;
+const LOGO_FILE_RE = /^[A-Za-z0-9_-]{1,64}\.(png|jpg|webp|gif)$/;
 
 export const BRAND_NAME_MAX = 60;
 export const BRAND_TAGLINE_MAX = 60;
@@ -74,6 +74,46 @@ function cleanText(v: unknown, max: number): string | null {
   // eslint-disable-next-line no-control-regex
   if (/[<>\u0000-\u001f\u007f]/.test(s)) return null;
   return s;
+}
+
+// ── Logo files ──────────────────────────────────────────────────────────────
+// Raster only. SVG is deliberately excluded: it is a script-capable document,
+// and the logo is served from a public route and rendered in every member's
+// session. GIF is allowed (a tenant may want an animated mark); it is a plain
+// raster format with no script surface.
+
+/** Accepted upload MIME types → the extension the stored key gets. */
+export const LOGO_TYPES: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+};
+
+/** PNG / JPEG / WebP arrive already downscaled by the client, so 1 MB is only
+ *  a backstop. A GIF cannot be re-encoded in the browser without losing its
+ *  animation, so it is uploaded as-is and gets a larger allowance. */
+export const MAX_LOGO_BYTES = 1024 * 1024;
+export const MAX_GIF_LOGO_BYTES = 2 * 1024 * 1024;
+
+export function maxLogoBytes(mime: string): number {
+  return mime === 'image/gif' ? MAX_GIF_LOGO_BYTES : MAX_LOGO_BYTES;
+}
+
+/** True when the file's leading bytes are what its declared type says they
+ *  are. The declared type is client-supplied; this stops a mislabelled file
+ *  (HTML, SVG, anything) being stored and then served under an image type. */
+export function matchesImageSignature(bytes: Uint8Array, mime: string): boolean {
+  const starts = (sig: number[], at = 0) => sig.every((b, i) => bytes[at + i] === b);
+  switch (mime) {
+    case 'image/png': return starts([0x89, 0x50, 0x4e, 0x47]);
+    case 'image/jpeg': return starts([0xff, 0xd8, 0xff]);
+    // "GIF87a" / "GIF89a"
+    case 'image/gif': return starts([0x47, 0x49, 0x46, 0x38]) && (bytes[4] === 0x37 || bytes[4] === 0x39) && bytes[5] === 0x61;
+    // "RIFF" …size… "WEBP"
+    case 'image/webp': return starts([0x52, 0x49, 0x46, 0x46]) && starts([0x57, 0x45, 0x42, 0x50], 8);
+    default: return false;
+  }
 }
 
 export function logoPrefix(orgId: string): string {

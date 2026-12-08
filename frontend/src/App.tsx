@@ -47,6 +47,10 @@ import { useNotificationStore } from './stores/useNotificationStore';
 import { useBrandingStore, orgLogoUrl, PLATFORM_NAME } from './stores/useBrandingStore';
 import { useNavLayoutStore } from './stores/useNavLayoutStore';
 import { resolveSidebar, visibleSidebar, landingPath, DEFAULT_LANDING_PATH } from './lib/navLayout';
+import { useLocalContextStore } from './stores/useLocalContextStore';
+import { formatStoreTag } from './lib/storeLocations';
+import WeatherOrb from './components/WeatherOrb';
+import { useLogoSrc } from './lib/useLogoSrc';
 
 // Icons for the main-nav registry (lib/navLayout.ts NAV_ITEMS), keyed by id.
 const NAV_ICONS: Record<string, React.ReactNode> = {
@@ -111,6 +115,8 @@ function AppLayout() {
       // confirms it against the server.
       void useBrandingStore.getState().refresh();
       void useNavLayoutStore.getState().refresh();
+      // The member's store + the weather there (tagline line, weather orb).
+      void useLocalContextStore.getState().refresh();
     } else {
       resetAccessPolicy();
       // Signed out: wear the sign-in tenant's look (its link, or the tenant
@@ -171,6 +177,8 @@ function AppLayout() {
         // Same heartbeat: pick up a rebrand the tenant admin just saved.
         void useBrandingStore.getState().refresh();
         void useNavLayoutStore.getState().refresh();
+        // Same heartbeat: a no-op until the last answer is 15 minutes old.
+        void useLocalContextStore.getState().refresh();
       } catch {
         /* failure-safe: stores keep last-good state; try again next tick */
       } finally {
@@ -197,13 +205,19 @@ function AppLayout() {
   // A tenant that has set a name or logo leads the shell. Unless the tenant
   // is white-labelled, the platform stays credited on the line beneath.
   const branding = useBrandingStore((s) => s.branding);
-  const tenantLogo = orgLogoUrl(organisation?.id, branding.logoKey);
+  // An animated logo is swapped for a still when the member has motion reduced.
+  const tenantLogo = useLogoSrc(orgLogoUrl(organisation?.id, branding.logoKey), branding.logoKey);
   // White-label alone counts: with no display name set yet, the shell falls
   // back to the organisation's own name rather than the platform's.
   const hasTenantBrand = !!(branding.displayName || tenantLogo || branding.whiteLabel);
   const brandName = hasTenantBrand ? (branding.displayName ?? organisation?.name?.trim() ?? PLATFORM_NAME) : PLATFORM_NAME;
+  // A tenant that lists its stores can have the tagline slot carry each
+  // member's own store ("#12 · Ogdensburg") — the tenant's tagline is
+  // the fallback when no store matches. A label only, never an access fact.
+  const storeLine = useLocalContextStore((s) =>
+    s.context?.showInTagline && s.context.store ? formatStoreTag(s.context.store) : null);
   const brandSubline = branding.whiteLabel
-    ? branding.tagline
+    ? storeLine ?? branding.tagline
     : hasTenantBrand ? `Powered by ${PLATFORM_NAME}` : 'Legacy Archive & Engineering';
   const brandLogo = tenantLogo ?? hvacEmblem;
   // The platform emblem is a round medallion; a tenant logo is shown whole.
@@ -299,6 +313,7 @@ function AppLayout() {
             <span className="text-sm font-bold premium-gradient-text truncate">{brandName}</span>
           </div>
           <div className="flex items-center gap-1">
+            <WeatherOrb variant="compact" />
             <NotificationCenter variant="compact" align="right" />
             <button onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}
               className="p-2.5 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-emerald-400 min-w-[44px] min-h-[44px] flex items-center justify-center">
@@ -338,11 +353,15 @@ function AppLayout() {
       {showSidebar && (
         <nav aria-label="Main navigation" className={`hidden md:flex ${sidebarCollapsed ? 'w-16' : 'w-56'} glass-panel border-r border-slate-800/60 flex-col justify-between py-4 transition-all duration-300 z-50 flex-shrink-0`}>
           <div className="px-2.5">
+            {/* Brand mark + the weather orb beside it (beneath it when the
+                sidebar is collapsed). The orb is a sibling, not a child: the
+                brand mark is itself a button. */}
+            <div className={`flex mb-8 ${sidebarCollapsed ? 'flex-col items-center gap-1' : 'items-center'}`}>
             <button
               onClick={handleBrandToggle}
               title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               aria-label={`${brandName} — toggle sidebar`}
-              className={`relative overflow-hidden rounded-xl flex items-center mb-8 text-emerald-400 hover:opacity-90 transition-opacity ${sidebarCollapsed ? 'w-11 h-11 justify-center left-1/2 -translate-x-1/2' : 'w-full gap-2 px-1 py-1.5'} ${thermalSurge ? 'thermal-surge' : ''}`}
+              className={`relative overflow-hidden rounded-xl flex items-center text-emerald-400 hover:opacity-90 transition-opacity ${sidebarCollapsed ? 'w-11 h-11 justify-center' : 'flex-1 min-w-0 gap-2 px-1 py-1.5'} ${thermalSurge ? 'thermal-surge' : ''}`}
             >
               {/* Machined-metal bezel — rim layers show only at the 1.5px ring
                   left uncovered by the inset core below */}
@@ -372,6 +391,8 @@ function AppLayout() {
                 </span>
               )}
             </button>
+            <WeatherOrb variant={sidebarCollapsed ? 'collapsed' : 'sidebar'} />
+            </div>
 
             <div className="flex flex-col gap-1">
               {navRows.map((row) => (

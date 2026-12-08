@@ -125,6 +125,34 @@ describe('branding — routes', () => {
     expect(grant.json.branding.displayName).toBe('Howland Pump');
   });
 
+  it('logo: accepts a GIF, rejects one that is not really a GIF or is too large', async () => {
+    const gifBytes = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 1, 0, 1, 0, 0, 0, 0, 0x3b]);
+    const gif = new FormData();
+    gif.append('file', new File([gifBytes], 'logo.gif', { type: 'image/gif' }));
+    const up = await callJson('POST', '/api/org/branding/logo', { token: admin.token, formData: gif });
+    expect(up.status).toBe(201);
+    expect(up.json.branding.logoKey).toMatch(/\.gif$/);
+
+    const res = await call('GET', `/org-logos/${admin.orgId}`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toBe('image/gif');
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    await res.arrayBuffer();
+    // The stored key survives the read-side validation.
+    const get = await callJson('GET', '/api/org/branding', { token: admin.token });
+    expect(get.json.branding.logoKey).toBe(up.json.branding.logoKey);
+
+    const fake = new FormData();
+    fake.append('file', new File(['<html><script>alert(1)</script></html>'], 'logo.gif', { type: 'image/gif' }));
+    expect((await callJson('POST', '/api/org/branding/logo', { token: admin.token, formData: fake })).status).toBe(400);
+
+    const huge = new Uint8Array(2 * 1024 * 1024 + 1);
+    huge.set(gifBytes);
+    const big = new FormData();
+    big.append('file', new File([huge], 'logo.gif', { type: 'image/gif' }));
+    expect((await callJson('POST', '/api/org/branding/logo', { token: admin.token, formData: big })).status).toBe(400);
+  });
+
   it('logo: rejects SVG, serves an uploaded PNG publicly', async () => {
     const svg = new FormData();
     svg.append('file', new File(['<svg onload="alert(1)"/>'], 'x.svg', { type: 'image/svg+xml' }));

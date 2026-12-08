@@ -8,6 +8,9 @@ import {
   mergeBrandingIntoSettings,
   canWhiteLabel,
   logoPrefix,
+  LOGO_TYPES,
+  maxLogoBytes,
+  matchesImageSignature,
   type TenantBranding,
 } from '../utils/branding';
 
@@ -15,17 +18,6 @@ interface Env {
   DB: D1Database;
   STORAGE: R2Bucket;
 }
-
-// Raster only. SVG is deliberately excluded: it is a script-capable document,
-// and the logo is served from a public route and rendered in every member's
-// session. GIF is excluded too — a logo has no business animating.
-const LOGO_TYPES: Record<string, string> = {
-  'image/png': 'png',
-  'image/jpeg': 'jpg',
-  'image/webp': 'webp',
-};
-// The client downscales to ≤512px before upload; this is only a backstop.
-const MAX_LOGO_BYTES = 1024 * 1024;
 
 type OrgRow = { settings: unknown; plan: unknown; name: unknown } | null;
 
@@ -109,8 +101,16 @@ brandingRoutes.post('/logo', async (c) => {
   const file = formData.get('file') as unknown as File | null;
   if (!file) return c.json({ error: 'No file provided' }, 400);
   const ext = LOGO_TYPES[file.type];
-  if (!ext) return c.json({ error: 'Logo must be a PNG, JPEG, or WebP image' }, 400);
-  if (file.size > MAX_LOGO_BYTES) return c.json({ error: 'Logo image is too large (1 MB max)' }, 400);
+  if (!ext) return c.json({ error: 'Logo must be a PNG, JPEG, WebP, or GIF image' }, 400);
+  if (file.size > maxLogoBytes(file.type)) {
+    return c.json({ error: file.type === 'image/gif' ? 'GIF logo is too large (2 MB max)' : 'Logo image is too large (1 MB max)' }, 400);
+  }
+  // The declared type came from the client — check the bytes agree with it
+  // before anything is stored under an image content type.
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!matchesImageSignature(bytes, file.type)) {
+    return c.json({ error: 'That file is not a valid image of the type it claims to be' }, 400);
+  }
 
   const org = await loadOrg(c.env.DB, user.orgId);
   if (!org) return c.json({ error: 'Organisation not found' }, 404);
@@ -119,7 +119,7 @@ brandingRoutes.post('/logo', async (c) => {
   // Key is built ONLY from the session-derived org id — never client input —
   // and a fresh id per upload makes the ?v= cache-buster change on replace.
   const key = `${logoPrefix(user.orgId)}${generateId()}.${ext}`;
-  await c.env.STORAGE.put(key, file.stream(), {
+  await c.env.STORAGE.put(key, bytes, {
     httpMetadata: { contentType: file.type },
     customMetadata: { uploadedBy: user.id, orgId: user.orgId, purpose: 'logo' },
   });
