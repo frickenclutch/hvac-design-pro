@@ -50,6 +50,7 @@ import { resolveSidebar, visibleSidebar, landingPath, DEFAULT_LANDING_PATH } fro
 import { useLocalContextStore } from './stores/useLocalContextStore';
 import { formatStoreTag } from './lib/storeLocations';
 import WeatherOrb from './components/WeatherOrb';
+import { useLogoSrc } from './lib/useLogoSrc';
 
 // Icons for the main-nav registry (lib/navLayout.ts NAV_ITEMS), keyed by id.
 const NAV_ICONS: Record<string, React.ReactNode> = {
@@ -204,7 +205,8 @@ function AppLayout() {
   // A tenant that has set a name or logo leads the shell. Unless the tenant
   // is white-labelled, the platform stays credited on the line beneath.
   const branding = useBrandingStore((s) => s.branding);
-  const tenantLogo = orgLogoUrl(organisation?.id, branding.logoKey);
+  // An animated logo is swapped for a still when the member has motion reduced.
+  const tenantLogo = useLogoSrc(orgLogoUrl(organisation?.id, branding.logoKey), branding.logoKey);
   // White-label alone counts: with no display name set yet, the shell falls
   // back to the organisation's own name rather than the platform's.
   const hasTenantBrand = !!(branding.displayName || tenantLogo || branding.whiteLabel);

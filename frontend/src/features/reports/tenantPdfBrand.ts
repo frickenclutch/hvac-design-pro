@@ -14,6 +14,7 @@
 import type { jsPDF } from 'jspdf';
 import { useAuthStore } from '../auth/store/useAuthStore';
 import { useBrandingStore, orgLogoUrl, PLATFORM_NAME, productName } from '../../stores/useBrandingStore';
+import { loadLogoPixels } from '../../lib/logoPixels';
 import { buildPalette } from '../../lib/tenantTheme';
 import { usePreferencesStore } from '../../stores/usePreferencesStore';
 import { brandMarkLayout } from './brandMarkLayout';
@@ -58,42 +59,9 @@ function hexToRgb(hex: string): [number, number, number] {
 }
 
 // Logo pixels, cached per logo key for the session — a report export should
-// not re-download the logo every time.
+// not re-download the logo every time. (An animated logo prints as its first
+// frame — see lib/logoPixels.ts.)
 const logoCache = new Map<string, { dataUrl: string; aspect: number } | null>();
-
-/** Read the public logo into a PNG data URL via a CORS-enabled <img> + canvas.
- *  Resolves null on any failure (offline, blocked, bad image): a report must
- *  never fail to export because a logo could not be fetched. */
-function loadLogo(url: string): Promise<{ dataUrl: string; aspect: number } | null> {
-  return new Promise((resolve) => {
-    const done = (v: { dataUrl: string; aspect: number } | null) => resolve(v);
-    try {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      const timer = setTimeout(() => done(null), 4000);
-      img.onload = () => {
-        clearTimeout(timer);
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = img.naturalWidth;
-          canvas.height = img.naturalHeight;
-          const ctx = canvas.getContext('2d');
-          if (!ctx || !img.naturalWidth || !img.naturalHeight) return done(null);
-          ctx.drawImage(img, 0, 0);
-          done({ dataUrl: canvas.toDataURL('image/png'), aspect: img.naturalWidth / img.naturalHeight });
-        } catch {
-          done(null); // tainted canvas / encode failure
-        }
-      };
-      img.onerror = () => { clearTimeout(timer); done(null); };
-      // A distinct URL from the one the app shell's plain <img> uses, so the
-      // browser never answers this CORS request from a non-CORS cache entry.
-      img.src = `${url}&cors=1`;
-    } catch {
-      done(null);
-    }
-  });
-}
 
 /** The active tenant's brand for a report, or null when the tenant has set no
  *  name or logo (reports then look exactly as they always have). */
@@ -105,7 +73,7 @@ export async function loadTenantPdfBrand(): Promise<TenantPdfBrand | null> {
   let logo: TenantPdfBrand['logo'] = null;
   const url = orgLogoUrl(org.id, branding.logoKey);
   if (url && branding.logoKey) {
-    if (!logoCache.has(branding.logoKey)) logoCache.set(branding.logoKey, await loadLogo(url));
+    if (!logoCache.has(branding.logoKey)) logoCache.set(branding.logoKey, await loadLogoPixels(url));
     logo = logoCache.get(branding.logoKey) ?? null;
     // Don't pin a transient failure for the whole session.
     if (!logo) logoCache.delete(branding.logoKey);

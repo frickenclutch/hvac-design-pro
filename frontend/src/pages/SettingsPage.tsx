@@ -14,6 +14,8 @@ import { toast } from '../stores/useToastStore';
 import { avatarUrl, downscaleImage } from '../utils/avatar';
 import { useBrandingStore, orgLogoUrl, PLATFORM_NAME, useProductName } from '../stores/useBrandingStore';
 import { buildPalette, normalizeHex, SHADES } from '../lib/tenantTheme';
+import { LOGO_UPLOAD_TYPES, MAX_GIF_LOGO_BYTES } from '../lib/logoPixels';
+import { useLogoSrc } from '../lib/useLogoSrc';
 import { useNavLayoutStore } from '../stores/useNavLayoutStore';
 import { useLocalContextStore } from '../stores/useLocalContextStore';
 import { formatStoreLine, type OrgLocations, type StoreLocation } from '../lib/storeLocations';
@@ -1688,15 +1690,24 @@ function TenantBrandingSection({ orgId, orgName, orgSlug }: { orgId?: string; or
     const picked = e.target.files?.[0];
     e.target.value = '';
     if (!picked) return;
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(picked.type)) {
-      toast.error('Logo must be a PNG, JPEG, or WebP image.');
+    if (!LOGO_UPLOAD_TYPES.includes(picked.type)) {
+      toast.error('Logo must be a PNG, JPEG, WebP, or GIF image.');
+      return;
+    }
+    const isGif = picked.type === 'image/gif';
+    if (isGif && picked.size > MAX_GIF_LOGO_BYTES) {
+      toast.error('GIF logos must be 2 MB or smaller. Try fewer frames or smaller dimensions.');
       return;
     }
     setLogoBusy(true);
     try {
-      // PNG keeps transparency; 512px is plenty for the shell and report headers.
-      const blob = await downscaleImage(picked, 512, 'image/png', 1);
-      const res = await api.uploadOrgLogo(new File([blob], 'logo.png', { type: 'image/png' }));
+      // A GIF goes up untouched: re-encoding it through a canvas would keep
+      // only its first frame. Everything else is downscaled to PNG, which
+      // keeps transparency; 512px is plenty for the shell and report headers.
+      const upload = isGif
+        ? picked
+        : new File([await downscaleImage(picked, 512, 'image/png', 1)], 'logo.png', { type: 'image/png' });
+      const res = await api.uploadOrgLogo(upload);
       adopt(res.branding);
       toast.success('Logo updated.');
     } catch (err) {
@@ -1719,7 +1730,7 @@ function TenantBrandingSection({ orgId, orgName, orgSlug }: { orgId?: string; or
     }
   };
 
-  const logo = orgLogoUrl(orgId, branding.logoKey);
+  const logo = useLogoSrc(orgLogoUrl(orgId, branding.logoKey), branding.logoKey);
 
   return (
     <Section icon={<Palette className="w-5 h-5 text-emerald-400" />} title="Tenant Branding">
@@ -1735,7 +1746,7 @@ function TenantBrandingSection({ orgId, orgName, orgSlug }: { orgId?: string; or
             : <Image className="w-6 h-6 text-slate-600" aria-hidden />}
         </div>
         <div className="flex flex-wrap gap-2">
-          <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={onLogoPicked} className="hidden" aria-label="Choose logo image" />
+          <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={onLogoPicked} className="hidden" aria-label="Choose logo image" />
           <button onClick={() => fileRef.current?.click()} disabled={logoBusy}
             className="flex items-center gap-2 bg-slate-800/60 text-slate-200 border border-slate-700/60 px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition-all disabled:opacity-50 min-h-[44px]">
             <Upload className="w-4 h-4" /> {logoBusy ? 'Working…' : logo ? 'Replace logo' : 'Upload logo'}
@@ -1746,7 +1757,11 @@ function TenantBrandingSection({ orgId, orgName, orgSlug }: { orgId?: string; or
               <Trash2 className="w-4 h-4" /> Remove
             </button>
           )}
-          <p className="basis-full text-[11px] text-slate-500">PNG, JPEG or WebP. A transparent PNG on a dark background works best.</p>
+          <p className="basis-full text-[11px] text-slate-500">
+            PNG, JPEG, WebP or GIF. A transparent PNG on a dark background works best. An animated GIF (up to 2 MB)
+            plays in the app; it shows as a still image on PDF reports, in some email apps, and for members who have
+            reduced motion switched on.
+          </p>
         </div>
       </div>
 
