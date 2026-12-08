@@ -5,7 +5,8 @@
  * The store list is tenant-owned state an admin can write, and `PUT /api/org`
  * can write the raw settings blob beside it, so the coercion is tested against
  * hostile input. The route tests never touch the network: stores are saved
- * WITH coordinates (no geocoding) and `/here` is called with `weather=0`.
+ * WITH coordinates (no geocoding), the seeded organisations have no address on
+ * file (nothing to look up), and `/here` is called with `weather=0`.
  */
 import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import { env } from 'cloudflare:test';
@@ -19,14 +20,17 @@ import {
   nearestStore,
   distanceMiles,
   geocodeQuery,
+  storeForOrg,
+  storeFromOrg,
   type StoreLocation,
 } from '../src/utils/locations';
+import { streetQuery, usZip, geocodeZip, locatePlace, locatePlaceCached, clearGeocodeCache } from '../src/utils/geocode';
 import { classifyCondition, parseHourly, fetchWeather, clearWeatherCache } from '../src/utils/weather';
 
 const db = () => (env as unknown as { DB: D1Database }).DB;
 
 const store = (over: Partial<StoreLocation>): StoreLocation => ({
-  id: 's1', number: null, name: 'Store', address: null, city: null, state: null, zip: null, lat: null, lng: null, ...over,
+  id: 's1', number: null, name: 'Store', address: null, city: null, state: null, zip: null, lat: null, lng: null, orgId: null, ...over,
 });
 
 describe('locations — pure validation', () => {
@@ -51,7 +55,7 @@ describe('locations — pure validation', () => {
     expect(l.showInTagline).toBe(true);
     expect(l.stores.map((s) => s.id)).toEqual(['a', 'c', 'd']);
     expect(l.stores[0]).toEqual({
-      id: 'a', number: '12', name: 'Main St', address: null, city: null, state: 'NY', zip: '13669', lat: 44.69451, lng: -75.4863,
+      id: 'a', number: '12', name: 'Main St', address: null, city: null, state: 'NY', zip: '13669', lat: 44.69451, lng: -75.4863, orgId: null,
     });
     expect(l.stores[1].lat).toBeNull();
     expect(l.stores[2].lat).toBeNull();
@@ -187,6 +191,108 @@ describe('weather — parsing', () => {
   });
 });
 
+describe('locations — subdivisions as stores', () => {
+  it('links a store only to one of the tenant\'s own subdivisions, one store each', () => {
+    const mine = new Set(['sub-1', 'sub-2']);
+    let n = 0;
+    const id = () => `new-${++n}`;
+
+    const ok = applyLocationsPatch(defaultLocations(), {
+      stores: [{ name: 'Albany', orgId: 'sub-1' }, { name: 'Troy', orgId: null }, { name: 'Utica', orgId: '' }],
+    }, id, mine);
+    expect(ok.invalid).toEqual([]);
+    expect(ok.next.stores.map((s) => s.orgId)).toEqual(['sub-1', null, null]);
+
+    const foreign = applyLocationsPatch(defaultLocations(), { stores: [{ name: 'Albany', orgId: 'someone-elses' }] }, id, mine);
+    expect(foreign.invalid).toHaveLength(1);
+
+    const twice = applyLocationsPatch(defaultLocations(), {
+      stores: [{ name: 'Albany', orgId: 'sub-1' }, { name: 'Troy', orgId: 'sub-1' }],
+    }, id, mine);
+    expect(twice.invalid).toHaveLength(1);
+
+    // No subdivisions passed (the default) → nothing can be linked.
+    expect(applyLocationsPatch(defaultLocations(), { stores: [{ name: 'Albany', orgId: 'sub-1' }] }, id).invalid).toHaveLength(1);
+  });
+
+  it('a stored duplicate link is dropped on read; storeForOrg finds the linked store', () => {
+    const l = coerceLocations({ stores: [
+      { id: 'a', name: 'Albany', orgId: 'sub-1' },
+      { id: 'b', name: 'Troy', orgId: 'sub-1' },
+      { id: 'c', name: 'Utica', orgId: '<bad>' },
+    ] });
+    expect(l.stores.map((s) => s.orgId)).toEqual(['sub-1', null, null]);
+    expect(storeForOrg(l.stores, 'sub-1')?.id).toBe('a');
+    expect(storeForOrg(l.stores, 'sub-9')).toBeNull();
+  });
+
+  it('stands a store up from a subdivision\'s own record', () => {
+    const s = storeFromOrg({ id: 'abc-123', name: '  Burlington Branch ', address_line1: '1 Pine St', city: 'Burlington', state: 'vt', zip: '05401' });
+    expect(s).toMatchObject({ id: 'org-abc-123', name: 'Burlington Branch', city: 'Burlington', state: 'VT', zip: '05401', lat: null, lng: null, orgId: 'abc-123' });
+    expect(storeFromOrg({ id: 'x', name: '<script>' })).toBeNull();
+    expect(storeFromOrg({ id: 'x', name: null })).toBeNull();
+    expect(storeFromOrg({ id: 'x', name: 'N'.repeat(200) })?.name).toHaveLength(60);
+  });
+});
+
+describe('geocode — street address, then ZIP', () => {
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+
+  beforeEach(() => clearGeocodeCache());
+
+  it('builds queries only from enough to go on', () => {
+    expect(streetQuery({ address: '1 Main St', zip: '12207' })).toBe('1 Main St, 12207');
+    expect(streetQuery({ address: '1 Main St', city: 'Albany' })).toBeNull();
+    expect(streetQuery({ city: 'Albany', state: 'NY', zip: '12207' })).toBeNull();
+    expect(usZip('12207')).toBe('12207');
+    expect(usZip(' 12207-1234 ')).toBe('12207');
+    expect(usZip('K1A 0B1')).toBeNull();
+    expect(usZip("1' OR '1'='1")).toBeNull();
+    expect(usZip(null)).toBeNull();
+  });
+
+  it('falls back to the ZIP when the street address is not found', async () => {
+    const calls: string[] = [];
+    const fetcher = (async (url: string) => {
+      calls.push(url);
+      if (url.includes('geocoding.geo.census.gov')) return json({ result: { addressMatches: [] } });
+      return json({ features: [{ attributes: { INTPTLAT: '+42.6500000', INTPTLON: '-073.7500000' } }] });
+    }) as unknown as typeof fetch;
+
+    expect(await locatePlace({ address: 'RR 2 Box 9', city: 'Albany', state: 'NY', zip: '12207' }, { fetcher })).toEqual({ lat: 42.65, lng: -73.75 });
+    expect(calls).toHaveLength(2);
+    expect(calls[1]).toContain(encodeURIComponent("ZCTA5='12207'"));
+
+    // A ZIP alone goes straight to the ZIP lookup.
+    calls.length = 0;
+    expect(await locatePlace({ city: 'Albany', state: 'NY', zip: '12207' }, { fetcher })).toEqual({ lat: 42.65, lng: -73.75 });
+    expect(calls).toHaveLength(1);
+  });
+
+  it('never throws, never calls out for nothing, and remembers its answers', async () => {
+    const down = (async () => { throw new Error('offline'); }) as unknown as typeof fetch;
+    expect(await locatePlace({ address: '1 Main St', zip: '12207' }, { fetcher: down })).toBeNull();
+    expect(await geocodeZip('not a zip', { fetcher: down })).toBeNull();
+
+    let n = 0;
+    const counting = (async () => { n++; return json({ features: [{ attributes: { INTPTLAT: '42.65', INTPTLON: '-73.75' } }] }); }) as unknown as typeof fetch;
+    expect(await locatePlaceCached({}, { fetcher: counting })).toBeNull();
+    expect(n).toBe(0);
+    expect(await locatePlaceCached({ zip: '12207' }, { fetcher: counting, now: 1000 })).toEqual({ lat: 42.65, lng: -73.75 });
+    expect(await locatePlaceCached({ zip: '12207' }, { fetcher: counting, now: 2000 })).toEqual({ lat: 42.65, lng: -73.75 });
+    expect(n).toBe(1);
+
+    // A miss is remembered for an hour, not for good.
+    let misses = 0;
+    const empty = (async () => { misses++; return json({ features: [] }); }) as unknown as typeof fetch;
+    expect(await locatePlaceCached({ zip: '99999' }, { fetcher: empty, now: 0 })).toBeNull();
+    expect(await locatePlaceCached({ zip: '99999' }, { fetcher: empty, now: 30 * 60 * 1000 })).toBeNull();
+    expect(misses).toBe(1);
+    expect(await locatePlaceCached({ zip: '99999' }, { fetcher: empty, now: 2 * 60 * 60 * 1000 })).toBeNull();
+    expect(misses).toBe(2);
+  });
+});
+
 describe('locations — routes', () => {
   let admin: SeededTenant;
   let other: SeededTenant;
@@ -257,5 +363,89 @@ describe('locations — routes', () => {
     await callJson('PUT', '/api/org/branding', { token: admin.token, body: { displayName: 'Loc A Co' } });
     const mine = await callJson('GET', '/api/org/locations', { token: admin.token });
     expect(mine.json.locations.stores).toHaveLength(2);
+  });
+
+  describe('subdivisions', () => {
+    let rootAdmin: SeededTenant;
+    let branch: SeededTenant;
+    let unlisted: SeededTenant;
+    let stranger: SeededTenant;
+    let branchStoreId: string;
+
+    beforeAll(async () => {
+      rootAdmin = await seedTenant(db(), { slug: 'grp', name: 'Group', email: 'admin@grp.test', role: 'admin' });
+      branch = await seedTenant(db(), { slug: 'grp-troy', name: 'Group — Troy', email: 'admin@troy.test', role: 'admin' });
+      unlisted = await seedTenant(db(), { slug: 'grp-utica', name: 'Group — Utica', email: 'tech@utica.test', role: 'tech' });
+      stranger = await seedTenant(db(), { slug: 'elsewhere', name: 'Elsewhere', email: 'admin@elsewhere.test', role: 'admin' });
+      await db().prepare(`UPDATE organisations SET parent_org_id = ? WHERE id IN (?, ?)`)
+        .bind(rootAdmin.orgId, branch.orgId, unlisted.orgId).run();
+    });
+
+    it('the top-level admin sees the subdivisions and can link stores to them — only to their own', async () => {
+      const get = await callJson('GET', '/api/org/locations', { token: rootAdmin.token });
+      expect(get.json.canEdit).toBe(true);
+      expect(get.json.managedBy).toBeNull();
+      expect(get.json.subdivisions.map((s: { id: string }) => s.id).sort()).toEqual([branch.orgId, unlisted.orgId].sort());
+
+      const foreign = await callJson('PUT', '/api/org/locations', {
+        token: rootAdmin.token,
+        body: { stores: [{ name: 'Not ours', orgId: stranger.orgId }] },
+      });
+      expect(foreign.status).toBe(400);
+
+      const put = await callJson('PUT', '/api/org/locations', {
+        token: rootAdmin.token,
+        body: {
+          showInTagline: true,
+          stores: [
+            { number: '1', name: 'Head office', city: 'Albany', state: 'NY', lat: 42.65, lng: -73.75 },
+            { number: '7', name: 'Troy', city: 'Troy', state: 'NY', lat: 42.73, lng: -73.69, orgId: branch.orgId },
+          ],
+        },
+      });
+      expect(put.status).toBe(200);
+      expect(put.json.locations.stores[1].orgId).toBe(branch.orgId);
+      branchStoreId = put.json.locations.stores[1].id;
+    });
+
+    it('a subdivision reads the parent\'s list but cannot write it', async () => {
+      const get = await callJson('GET', '/api/org/locations', { token: branch.token });
+      expect(get.json.locations.stores).toHaveLength(2);
+      expect(get.json).toMatchObject({ canEdit: false, managedBy: 'Group', subdivisions: [] });
+
+      const put = await callJson('PUT', '/api/org/locations', { token: branch.token, body: { showInTagline: false } });
+      expect(put.status).toBe(403);
+      const still = await callJson('GET', '/api/org/locations', { token: rootAdmin.token });
+      expect(still.json.locations.showInTagline).toBe(true);
+    });
+
+    it('someone signed into a subdivision is at that subdivision\'s store', async () => {
+      const here = await callJson('GET', '/api/org/locations/here?weather=0', { token: branch.token });
+      expect(here.json).toMatchObject({ match: 'assigned', place: 'Troy, NY', showInTagline: true, storeCount: 2 });
+      expect(here.json.store.id).toBe(branchStoreId);
+
+      // Their own pick still wins…
+      const all = await callJson('GET', '/api/org/locations', { token: branch.token });
+      const headOffice = all.json.locations.stores[0].id;
+      const picked = await callJson('GET', `/api/org/locations/here?weather=0&store=${headOffice}`, { token: branch.token });
+      expect(picked.json).toMatchObject({ match: 'picked', place: 'Albany, NY' });
+
+      // …and "nothing automatic" means nothing automatic.
+      const off = await callJson('GET', '/api/org/locations/here?weather=0&auto=0', { token: branch.token });
+      expect(off.json).toMatchObject({ store: null, match: 'none' });
+    });
+
+    it('a subdivision with no store entered yet still shows as itself', async () => {
+      const here = await callJson('GET', '/api/org/locations/here?weather=0', { token: unlisted.token });
+      expect(here.json.match).toBe('assigned');
+      expect(here.json.store).toMatchObject({ name: 'Group — Utica', orgId: unlisted.orgId, lat: null, lng: null });
+    });
+
+    it('the top-level organisation and outsiders are not assigned a subdivision\'s store', async () => {
+      const root = await callJson('GET', '/api/org/locations/here?weather=0', { token: rootAdmin.token });
+      expect(root.json).toMatchObject({ store: null, match: 'none', storeCount: 2 });
+      const out = await callJson('GET', `/api/org/locations/here?weather=0&store=${branchStoreId}`, { token: stranger.token });
+      expect(out.json).toMatchObject({ store: null, match: 'none', storeCount: 0 });
+    });
   });
 });

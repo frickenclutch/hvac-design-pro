@@ -245,8 +245,10 @@ function StorePicker({ onPicked }: { onPicked: () => void }) {
 
   const matched = context?.store ?? null;
   const autoNote = mode === 'auto'
-    ? matched ? `Matched to ${formatStoreLine(matched)}` : 'No store near your network’s location'
-    : 'From your network — no permission needed';
+    ? matched
+      ? context?.match === 'assigned' ? `Signed in at ${formatStoreLine(matched)}` : `Matched to ${formatStoreLine(matched)}`
+      : 'No store on file for where you’re signed in'
+    : 'Where you’re signed in — no permission needed';
   const preciseNote = mode === 'precise'
     ? preciseError ?? (matched ? `Matched to ${formatStoreLine(matched)}` : 'No store near this device')
     : 'More exact — your browser will ask first';
@@ -254,7 +256,7 @@ function StorePicker({ onPicked }: { onPicked: () => void }) {
   return (
     <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2" role="radiogroup" aria-label="Your store">
       <p className="px-2 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Your store</p>
-      <PickerRow icon={<Radar className="w-4 h-4" aria-hidden />} title="Nearest store (automatic)" note={autoNote} checked={mode === 'auto'} onClick={() => choose('auto')} />
+      <PickerRow icon={<Radar className="w-4 h-4" aria-hidden />} title="My store (automatic)" note={autoNote} checked={mode === 'auto'} onClick={() => choose('auto')} />
       <PickerRow icon={<LocateFixed className="w-4 h-4" aria-hidden />} title="Use this device’s location" note={preciseNote} checked={mode === 'precise'} onClick={() => choose('precise')} />
       <div className="h-px bg-slate-800/60 my-1.5 mx-2" />
       {!loaded && <p className="px-2 py-2 text-xs text-slate-500">Loading stores…</p>}

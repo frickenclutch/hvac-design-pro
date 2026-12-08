@@ -17,6 +17,19 @@ export interface StoreLocation {
   zip: string | null;
   lat: number | null;
   lng: number | null;
+  /** The subdivision this store is, if any — members signed into that
+   *  subdivision are at this store. */
+  orgId: string | null;
+}
+
+/** One of the tenant's subdivisions, as the store editor sees it. */
+export interface StoreSubdivision {
+  id: string;
+  name: string;
+  address: string | null;
+  city: string | null;
+  state: string | null;
+  zip: string | null;
 }
 
 export interface OrgLocations {
@@ -39,9 +52,9 @@ export interface WeatherNow {
   asOf: string;
 }
 
-/** How the server arrived at `store`: the member's own pick, the automatic
- *  nearest-store match, or nothing. */
-export type StoreMatch = 'picked' | 'auto' | 'none';
+/** How the server arrived at `store`: the member's own pick, the subdivision
+ *  they are signed into, the automatic nearest-store match, or nothing. */
+export type StoreMatch = 'picked' | 'assigned' | 'auto' | 'none';
 
 export interface LocalContext {
   store: StoreLocation | null;
@@ -85,7 +98,22 @@ export function coerceStore(raw: unknown): StoreLocation | null {
     zip: text(r.zip, 10),
     lat: located ? lat : null,
     lng: located ? lng : null,
+    orgId: text(r.orgId, 64),
   };
+}
+
+export function coerceSubdivisions(raw: unknown): StoreSubdivision[] {
+  if (!Array.isArray(raw)) return [];
+  const out: StoreSubdivision[] = [];
+  for (const row of raw) {
+    if (!row || typeof row !== 'object') continue;
+    const r = row as Record<string, unknown>;
+    const id = text(r.id, 64);
+    const name = text(r.name, 200);
+    if (!id || !name) continue;
+    out.push({ id, name, address: text(r.address, 120), city: text(r.city, 60), state: text(r.state, 2), zip: text(r.zip, 10) });
+  }
+  return out;
 }
 
 export function coerceLocations(raw: unknown): OrgLocations {
@@ -117,7 +145,7 @@ export function coerceLocalContext(raw: unknown, fetchedAt: number): LocalContex
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   const store = coerceStore(r.store);
-  const match: StoreMatch = store && (r.match === 'picked' || r.match === 'auto') ? r.match : 'none';
+  const match: StoreMatch = store && (r.match === 'picked' || r.match === 'assigned' || r.match === 'auto') ? r.match : 'none';
   return {
     store,
     match,
@@ -151,6 +179,34 @@ export function formatStoreAddress(store: StoreLocation): string {
   return [store.address, store.city, [store.state, store.zip].filter(Boolean).join(' ')]
     .filter(Boolean)
     .join(', ');
+}
+
+/** A place in a branch directory the editor can copy an address from. */
+export interface DirectoryPlace {
+  name: string;
+  address: string;
+  city: string;
+  state: string;
+  zip: string;
+  lat: number;
+  lng: number;
+}
+
+const words = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+
+/** The directory entry a subdivision's name plainly refers to, or null. An
+ *  exact name wins; then a name that contains the other; then a name that
+ *  mentions exactly one entry's city. Anything ambiguous is left alone — the
+ *  admin types the address rather than have the wrong one filled in. */
+export function matchDirectoryPlace<T extends DirectoryPlace>(name: string, directory: readonly T[]): T | null {
+  const n = words(name);
+  if (!n.trim()) return null;
+  const exact = directory.filter((d) => words(d.name) === n);
+  if (exact.length === 1) return exact[0];
+  const within = directory.filter((d) => { const dn = words(d.name); return dn.includes(n) || n.includes(dn); });
+  if (within.length === 1) return within[0];
+  const byCity = directory.filter((d) => d.city.trim() && n.includes(words(d.city)));
+  return byCity.length === 1 ? byCity[0] : null;
 }
 
 /** Great-circle distance in miles. */

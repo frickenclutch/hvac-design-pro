@@ -968,12 +968,19 @@ class ApiClient {
   // server answers /here from the network's location unless `storeId` names
   // the member's own pick. Presentation only — never a gate.
   async getLocations() {
-    return this.request<{ locations: OrgLocations; canEdit: boolean }>('/api/org/locations');
+    return this.request<{
+      locations: OrgLocations;
+      canEdit: boolean;
+      /** The tenant's subdivisions — only sent to whoever can edit the list. */
+      subdivisions?: unknown;
+      /** Set when this organisation is a subdivision: who owns the list. */
+      managedBy?: string | null;
+    }>('/api/org/locations');
   }
 
   async setLocations(patch: {
     showInTagline?: boolean;
-    stores?: (Omit<StoreLocation, 'id'> & { id?: string })[];
+    stores?: (Omit<StoreLocation, 'id' | 'orgId'> & { id?: string; orgId?: string | null })[];
   }) {
     return this.request<{ locations: OrgLocations; canEdit: boolean; unlocated: string[] }>('/api/org/locations', {
       method: 'PUT',

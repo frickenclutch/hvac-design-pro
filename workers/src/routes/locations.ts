@@ -6,10 +6,12 @@ import {
   applyLocationsPatch,
   mergeLocationsIntoSettings,
   nearestStore,
-  geocodeQuery,
+  storeForOrg,
+  storeFromOrg,
   type OrgLocations,
   type StoreLocation,
 } from '../utils/locations';
+import { locatePlace, locatePlaceCached, type Point } from '../utils/geocode';
 import { fetchWeather, type WeatherNow } from '../utils/weather';
 
 interface Env {
@@ -21,70 +23,107 @@ interface Env {
 // Mounted at /api/org/locations (behind authMiddleware). Presentation only —
 // see utils/locations.ts: the store a member is shown is a label, never an
 // authorization decision.
+//
+// The store list belongs to the tenant's TOP-LEVEL organisation. A subdivision
+// reads its parent's list (it is the group's own branch directory) but cannot
+// write it. Both ids come from the session's organisation, never the client.
 export const locationRoutes = new Hono<{ Bindings: Env }>();
 
-const GEOCODER = 'https://geocoding.geo.census.gov/geocoder/locations/onelineaddress';
 /** Bounds the outbound calls one save can make. Rows past the cap simply stay
  *  unlocated and are picked up by the next save. */
 const MAX_GEOCODES_PER_SAVE = 30;
 const GEOCODE_BATCH = 5;
+/** Lookups made while answering `/here` must not hold the response up. */
+const READ_GEOCODE_TIMEOUT_MS = 4000;
 
-/** Street address → coordinates via the US Census geocoder (public, no key).
- *  Null on no match / any failure — the admin can enter coordinates by hand. */
-async function geocode(query: string): Promise<{ lat: number; lng: number } | null> {
-  try {
-    const url = `${GEOCODER}?address=${encodeURIComponent(query)}&benchmark=Public_AR_Current&format=json`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-    if (!res.ok) return null;
-    const body = await res.json() as { result?: { addressMatches?: { coordinates?: { x?: unknown; y?: unknown } }[] } };
-    const c = body.result?.addressMatches?.[0]?.coordinates;
-    const lat = typeof c?.y === 'number' ? c.y : NaN;
-    const lng = typeof c?.x === 'number' ? c.x : NaN;
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-    return { lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5 };
-  } catch {
-    return null;
-  }
-}
-
-/** Fill in coordinates for stores that have an address but no position. */
+/** Fill in coordinates for stores that have an address (or just a ZIP) but no
+ *  position. */
 async function locateStores(stores: StoreLocation[]): Promise<StoreLocation[]> {
   const todo = stores
-    .filter((s) => s.lat === null || s.lng === null)
-    .map((s) => ({ id: s.id, query: geocodeQuery(s) }))
-    .filter((t): t is { id: string; query: string } => !!t.query)
+    .filter((s) => (s.lat === null || s.lng === null) && (s.address || s.zip))
     .slice(0, MAX_GEOCODES_PER_SAVE);
   if (todo.length === 0) return stores;
 
-  const found = new Map<string, { lat: number; lng: number }>();
+  const found = new Map<string, Point>();
   for (let i = 0; i < todo.length; i += GEOCODE_BATCH) {
     const batch = todo.slice(i, i + GEOCODE_BATCH);
-    const results = await Promise.all(batch.map((t) => geocode(t.query)));
+    const results = await Promise.all(batch.map((s) => locatePlace(s)));
     results.forEach((r, j) => { if (r) found.set(batch[j].id, r); });
   }
   return stores.map((s) => (found.has(s.id) ? { ...s, ...found.get(s.id)! } : s));
 }
 
-async function loadOrg(db: D1Database, orgId: string) {
-  return await db.prepare(
-    `SELECT settings, name FROM organisations WHERE id = ?`
-  ).bind(orgId).first() as { settings: unknown; name: unknown } | null;
+interface OrgRow {
+  id: string;
+  name: unknown;
+  settings: unknown;
+  parent_org_id: unknown;
+  address_line1: unknown;
+  city: unknown;
+  state: unknown;
+  zip: unknown;
 }
 
-// Any member reads their org's store list — it is what the "my store" picker
-// in the shell lists. It is the tenant's own branch directory.
+async function loadOrg(db: D1Database, orgId: string) {
+  return await db.prepare(
+    `SELECT id, name, settings, parent_org_id, address_line1, city, state, zip
+       FROM organisations WHERE id = ?`
+  ).bind(orgId).first() as OrgRow | null;
+}
+
+/** The caller's organisation and the tenant's top-level one (the same row
+ *  unless the caller is signed into a subdivision). */
+async function loadTenant(db: D1Database, orgId: string): Promise<{ self: OrgRow; root: OrgRow; isSubdivision: boolean } | null> {
+  const self = await loadOrg(db, orgId);
+  if (!self) return null;
+  const parentId = typeof self.parent_org_id === 'string' && self.parent_org_id ? self.parent_org_id : null;
+  const parent = parentId ? await loadOrg(db, parentId) : null;
+  return parent ? { self, root: parent, isSubdivision: true } : { self, root: self, isSubdivision: false };
+}
+
+interface SubdivisionRow { id: string; name: string; address: string | null; city: string | null; state: string | null; zip: string | null }
+
+async function loadSubdivisions(db: D1Database, rootId: string): Promise<SubdivisionRow[]> {
+  const { results } = await db.prepare(
+    `SELECT id, name, address_line1, city, state, zip
+       FROM organisations WHERE parent_org_id = ? ORDER BY name COLLATE NOCASE ASC`
+  ).bind(rootId).all();
+  const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+  return results.map((r) => ({
+    id: String(r.id),
+    name: String(r.name ?? ''),
+    address: text(r.address_line1),
+    city: text(r.city),
+    state: text(r.state),
+    zip: text(r.zip),
+  }));
+}
+
+const textOf = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+
+/** Where an organisation is, from the address on its own record. */
+function orgPlace(org: OrgRow) {
+  return { address: textOf(org.address_line1), city: textOf(org.city), state: textOf(org.state), zip: textOf(org.zip) };
+}
+
+// Any member reads the tenant's store list — it is what the "my store" picker
+// in the shell lists. An admin of the top-level organisation also gets the
+// subdivisions, to link stores to them.
 locationRoutes.get('/', async (c) => {
   const user = c.get('user');
-  const org = await loadOrg(c.env.DB, user.orgId);
-  if (!org) return c.json({ error: 'Organisation not found' }, 404);
+  const tenant = await loadTenant(c.env.DB, user.orgId);
+  if (!tenant) return c.json({ error: 'Organisation not found' }, 404);
+  const canEdit = !tenant.isSubdivision && (user.role === 'admin' || !!user.isPlatformAdmin);
   return c.json({
-    locations: resolveLocations(org.settings),
-    canEdit: user.role === 'admin' || !!user.isPlatformAdmin,
+    locations: resolveLocations(tenant.root.settings),
+    canEdit,
+    subdivisions: canEdit ? await loadSubdivisions(c.env.DB, tenant.root.id) : [],
+    managedBy: tenant.isSubdivision ? String(tenant.root.name ?? '') : null,
   });
 });
 
 // Tenant admin (or L0) replaces the store list and/or flips the tagline
-// switch. Stores submitted without coordinates are geocoded from their address.
+// switch. Stores submitted without coordinates are located from their address.
 locationRoutes.put('/', async (c) => {
   const user = c.get('user');
   if (user.role !== 'admin' && !user.isPlatformAdmin) {
@@ -92,11 +131,16 @@ locationRoutes.put('/', async (c) => {
   }
 
   const body = await c.req.json().catch(() => ({}));
-  const org = await loadOrg(c.env.DB, user.orgId);
-  if (!org) return c.json({ error: 'Organisation not found' }, 404);
+  const tenant = await loadTenant(c.env.DB, user.orgId);
+  if (!tenant) return c.json({ error: 'Organisation not found' }, 404);
+  if (tenant.isSubdivision) {
+    return c.json({ error: `Store locations are managed by ${String(tenant.root.name ?? 'the parent organisation')}.` }, 403);
+  }
+  const org = tenant.root;
 
+  const subdivisions = await loadSubdivisions(c.env.DB, org.id);
   const before = resolveLocations(org.settings);
-  const { next, changed, invalid } = applyLocationsPatch(before, body, generateId);
+  const { next, changed, invalid } = applyLocationsPatch(before, body, generateId, new Set(subdivisions.map((s) => s.id)));
   if (invalid.length > 0) return c.json({ error: invalid.join('. ') + '.' }, 400);
   if (changed.length === 0) {
     return c.json({ error: 'No location fields to update. Expected stores and/or showInTagline.' }, 400);
@@ -105,21 +149,26 @@ locationRoutes.put('/', async (c) => {
   const saved: OrgLocations = { ...next, stores: await locateStores(next.stores) };
   await c.env.DB.prepare(
     `UPDATE organisations SET settings = ? WHERE id = ?`
-  ).bind(mergeLocationsIntoSettings(org.settings, saved), user.orgId).run();
+  ).bind(mergeLocationsIntoSettings(org.settings, saved), org.id).run();
 
   const unlocated = saved.stores.filter((s) => s.lat === null || s.lng === null).map((s) => s.id);
 
   setAudit(c, {
     action: 'org.locations.update',
     entityType: 'organisation',
-    entityId: user.orgId,
+    entityId: org.id,
     entityLabel: String(org.name ?? ''),
     beforeValue: before as unknown as Record<string, unknown>,
     afterValue: saved as unknown as Record<string, unknown>,
-    detail: { fieldsChanged: changed, storeCount: saved.stores.length, unlocatedCount: unlocated.length },
+    detail: {
+      fieldsChanged: changed,
+      storeCount: saved.stores.length,
+      unlocatedCount: unlocated.length,
+      linkedSubdivisionCount: saved.stores.filter((s) => s.orgId).length,
+    },
   });
 
-  return c.json({ locations: saved, canEdit: true, unlocated });
+  return c.json({ locations: saved, canEdit: true, subdivisions, managedBy: null, unlocated });
 });
 
 type CfGeo = { latitude?: unknown; longitude?: unknown; city?: unknown; regionCode?: unknown };
@@ -138,55 +187,91 @@ function edgeLocation(req: Request): { lat: number; lng: number; label: string |
 }
 
 // "Where am I, and what's it like outside?" — the member's store and the
-// weather there.
+// weather there. In order:
+//   1. the member's own pick                                   → 'picked'
+//   2. the subdivision they are signed into — that IS their store → 'assigned'
+//   3. the store nearest the organisation's own address          → 'auto'
+//   4. the store nearest their network's location                → 'auto'
+// Where someone is signed in for work beats where their network appears to
+// be: an IP-level guess is routinely a city or two out, which is the wrong
+// branch and the wrong weather.
 //   ?store=<id>  the member's own pick (or their device's precise match, which
 //                the browser resolves locally so coordinates never leave it)
-//   ?auto=0      no fallback to the edge match (the device has already said
-//                "no store near here" — don't let a coarser guess override it)
+//   ?auto=0      nothing automatic (the device has already said "no store near
+//                here" — don't let a coarser answer override it)
 //   ?weather=0   skip the weather lookup (member has the orb switched off)
-// With no pick, the nearest store to the caller's edge location is used. The
-// caller's location is used for this one comparison and is neither stored nor
-// returned — only the matched store and a city-level label come back.
+// The caller's network location is used for one comparison and is neither
+// stored nor returned — only the matched store and a city-level label are.
 locationRoutes.get('/here', async (c) => {
   const user = c.get('user');
-  const org = await loadOrg(c.env.DB, user.orgId);
-  if (!org) return c.json({ error: 'Organisation not found' }, 404);
-  const locations = resolveLocations(org.settings);
+  const tenant = await loadTenant(c.env.DB, user.orgId);
+  if (!tenant) return c.json({ error: 'Organisation not found' }, 404);
+  const { self, root, isSubdivision } = tenant;
+  const locations = resolveLocations(root.settings);
 
-  const edge = edgeLocation(c.req.raw);
+  const auto = c.req.query('auto') !== '0';
   const pick = c.req.query('store');
   let store: StoreLocation | null = null;
-  let match: 'picked' | 'auto' | 'none' = 'none';
+  let match: 'picked' | 'assigned' | 'auto' | 'none' = 'none';
 
   if (pick) {
     store = locations.stores.find((s) => s.id === pick) ?? null;
     if (store) match = 'picked';
   }
-  if (!store && edge && c.req.query('auto') !== '0') {
-    const near = nearestStore(locations.stores, edge);
+
+  // Looked up at most once, and only when something below needs it.
+  let home: Point | null | undefined;
+  const homeOf = async () => {
+    if (home === undefined) home = await locatePlaceCached(orgPlace(self), { timeoutMs: READ_GEOCODE_TIMEOUT_MS });
+    return home;
+  };
+
+  if (!store && auto && isSubdivision) {
+    store = storeForOrg(locations.stores, self.id) ?? storeFromOrg(self);
+    if (store) {
+      match = 'assigned';
+      // Not placed in the store list (yet): place it from its own address.
+      if (store.lat === null || store.lng === null) {
+        const at = await homeOf();
+        if (at) store = { ...store, ...at };
+      }
+    }
+  }
+
+  const edge = edgeLocation(c.req.raw);
+  if (!store && auto) {
+    const anchor = (await homeOf()) ?? edge;
+    const near = anchor ? nearestStore(locations.stores, anchor) : null;
     if (near) { store = near.store; match = 'auto'; }
   }
 
-  let weather: WeatherNow | null = null;
-  if (c.req.query('weather') !== '0') {
-    // The store's own coordinates when there is one. Otherwise the caller's
-    // edge location, coarsened to ~7 miles before it goes upstream.
-    const at = store && store.lat !== null && store.lng !== null
-      ? { lat: store.lat, lng: store.lng }
-      : edge
-        ? { lat: Math.round(edge.lat * 10) / 10, lng: Math.round(edge.lng * 10) / 10 }
-        : null;
-    if (at) weather = await fetchWeather(at.lat, at.lng, { userAgent: c.env.WEATHER_USER_AGENT });
+  // The weather is for the store when it has a position; else for the
+  // organisation's own address; else — last — the network's location,
+  // coarsened to ~7 miles before it goes upstream.
+  let at: Point | null = store && store.lat !== null && store.lng !== null ? { lat: store.lat, lng: store.lng } : null;
+  let place: string | null = store ? [store.city, store.state].filter(Boolean).join(', ') || null : null;
+  if (!at && auto) {
+    const orgAt = await homeOf();
+    if (orgAt) {
+      at = orgAt;
+      place = place ?? ([textOf(self.city), textOf(self.state)].filter(Boolean).join(', ') || null);
+    }
   }
+  if (!at && edge) {
+    at = { lat: Math.round(edge.lat * 10) / 10, lng: Math.round(edge.lng * 10) / 10 };
+    place = place ?? edge.label;
+  }
+
+  const weather: WeatherNow | null = at && c.req.query('weather') !== '0'
+    ? await fetchWeather(at.lat, at.lng, { userAgent: c.env.WEATHER_USER_AGENT })
+    : null;
 
   // Per-member and time-sensitive: never let an intermediary keep it.
   c.header('Cache-Control', 'private, no-store');
   return c.json({
     store,
     match,
-    place: store
-      ? [store.city, store.state].filter(Boolean).join(', ') || null
-      : edge?.label ?? null,
+    place,
     weather,
     showInTagline: locations.showInTagline,
     storeCount: locations.stores.length,
