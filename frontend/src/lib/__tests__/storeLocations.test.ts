@@ -3,19 +3,22 @@ import {
   coerceLocalContext,
   coerceLocations,
   coerceStore,
+  coerceSubdivisions,
   defaultLocations,
   formatStoreAddress,
   formatStoreLine,
   formatStoreTag,
   formatTemp,
   formatWind,
+  matchDirectoryPlace,
   nearestStore,
   thermalBand,
+  type DirectoryPlace,
   type StoreLocation,
 } from '../storeLocations';
 
 const store = (over: Partial<StoreLocation>): StoreLocation => ({
-  id: 's1', number: null, name: 'Store', address: null, city: null, state: null, zip: null, lat: null, lng: null, ...over,
+  id: 's1', number: null, name: 'Store', address: null, city: null, state: null, zip: null, lat: null, lng: null, orgId: null, ...over,
 });
 
 describe('storeLocations.formatStoreLine', () => {
@@ -107,5 +110,45 @@ describe('storeLocations — weather formatting', () => {
     expect([-10, 20, 21, 45, 46, 68, 69, 85, 86, 110].map(thermalBand)).toEqual(
       ['frigid', 'frigid', 'cold', 'cold', 'mild', 'mild', 'warm', 'warm', 'hot', 'hot'],
     );
+  });
+});
+
+describe('storeLocations — subdivisions', () => {
+  it('keeps the subdivision link on a store, and reads "assigned" as a match', () => {
+    expect(coerceStore({ id: 'a', name: 'Troy', orgId: 'sub-1' })?.orgId).toBe('sub-1');
+    expect(coerceStore({ id: 'a', name: 'Troy', orgId: 42 })?.orgId).toBeNull();
+    const ctx = coerceLocalContext({ store: { id: 'a', name: 'Troy', orgId: 'sub-1' }, match: 'assigned' }, 5);
+    expect(ctx?.match).toBe('assigned');
+    expect(coerceLocalContext({ store: null, match: 'assigned' }, 5)?.match).toBe('none');
+  });
+
+  it('coerces the subdivision list, dropping rows without an id or a name', () => {
+    expect(coerceSubdivisions('nope')).toEqual([]);
+    expect(coerceSubdivisions([
+      { id: 's1', name: ' North Branch ', city: 'Troy', state: 'NY', zip: '12180' },
+      { id: 's2' },
+      null,
+    ])).toEqual([{ id: 's1', name: 'North Branch', address: null, city: 'Troy', state: 'NY', zip: '12180' }]);
+  });
+
+  const place = (name: string, city: string): DirectoryPlace => ({ name, address: '1 Main St', city, state: 'NY', zip: '12000', lat: 42, lng: -73 });
+  const directory = [
+    place('Acme Supply — Albany (HQ)', 'Albany'),
+    place('Riverside Plumbing Supply', 'Troy'),
+    place('Riverside Plumbing Supply — Utica Division', 'Utica'),
+    place('Lakeside Supply — Saratoga Springs', 'Saratoga Springs'),
+  ];
+
+  it('matches a subdivision to a directory entry only when it is unambiguous', () => {
+    expect(matchDirectoryPlace('Riverside Plumbing Supply', directory)?.city).toBe('Troy');
+    expect(matchDirectoryPlace('riverside plumbing supply - utica division', directory)?.city).toBe('Utica');
+    expect(matchDirectoryPlace('Acme Supply', directory)?.city).toBe('Albany');
+    expect(matchDirectoryPlace('Saratoga Springs', directory)?.city).toBe('Saratoga Springs');
+    expect(matchDirectoryPlace('Store 4 (Utica)', directory)?.city).toBe('Utica');
+    // Two candidates, or none: leave it for the admin.
+    expect(matchDirectoryPlace('Troy and Utica counter', directory)).toBeNull();
+    expect(matchDirectoryPlace('Supply', directory)).toBeNull();
+    expect(matchDirectoryPlace('Buffalo', directory)).toBeNull();
+    expect(matchDirectoryPlace('  ', directory)).toBeNull();
   });
 });

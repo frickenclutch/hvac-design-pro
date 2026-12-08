@@ -2,20 +2,25 @@
  * Per-tenant store locations.
  *
  * A tenant with more than one branch lists its stores here (number, name,
- * address, coordinates). The app shell then shows each member the store
- * nearest to them in the tagline slot, and the weather for that store.
+ * address, coordinates). The app shell then shows each member their store in
+ * the tagline slot, and the weather for that store.
+ *
+ * WHICH store is decided by where the member is signed in, not by where their
+ * network appears to be: a store can be linked to one of the tenant's
+ * subdivisions (`orgId`), and everyone signed into that subdivision is at that
+ * store. The list lives on the tenant's top-level organisation and its
+ * subdivisions read it from there.
  *
  * Storage: organisations.settings JSON under `locations`, alongside
  * branding / navLayout / accessPolicy. Other keys are preserved on write. No
  * migration needed.
  *
  * PRESENTATION ONLY. Which store a member is shown is a label, never an
- * authorization fact — nothing may gate access on it. (It is derived from an
- * IP-level guess or the member's own pick, both of which the member controls.)
+ * authorization fact — nothing may gate access on it.
  *
- * PRIVACY — the member's location is never stored. The nearest-store match
- * runs per request against Cloudflare's edge geolocation and only the matched
- * store (the tenant's own public branch record) is returned.
+ * PRIVACY — the member's location is never stored. When a nearest-store match
+ * is needed it runs per request, and only the matched store (the tenant's own
+ * public branch record) is returned.
  *
  * Everything is validated on READ as well as on write, because `PUT /api/org`
  * lets an admin write the raw settings blob beside it.
@@ -35,6 +40,9 @@ export interface StoreLocation {
   /** Decimal degrees. Both null = not located (cannot be auto-matched). */
   lat: number | null;
   lng: number | null;
+  /** The subdivision (child organisation) this store is, if any. Members
+   *  signed into that subdivision are at this store. */
+  orgId: string | null;
 }
 
 export interface OrgLocations {
@@ -55,6 +63,7 @@ export const STORE_CITY_MAX = 60;
 export const AUTO_MATCH_MAX_MILES = 100;
 
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+const ORG_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const STATE_RE = /^[A-Za-z]{2}$/;
 const ZIP_RE = /^[A-Za-z0-9][A-Za-z0-9 -]{2,9}$/;
 
@@ -109,6 +118,7 @@ export function coerceStore(raw: unknown): StoreLocation | null {
     zip,
     lat: located ? lat : null,
     lng: located ? lng : null,
+    orgId: typeof r.orgId === 'string' && ORG_ID_RE.test(r.orgId) ? r.orgId : null,
   };
 }
 
@@ -119,10 +129,16 @@ export function coerceLocations(raw: unknown): OrgLocations {
   const stores: StoreLocation[] = [];
   if (Array.isArray(r.stores)) {
     const seen = new Set<string>();
+    const linked = new Set<string>();
     for (const row of r.stores) {
       const s = coerceStore(row);
       if (!s || seen.has(s.id)) continue;
       seen.add(s.id);
+      // One store per subdivision: a second claim on the same one is unlinked.
+      if (s.orgId) {
+        if (linked.has(s.orgId)) s.orgId = null;
+        else linked.add(s.orgId);
+      }
       stores.push(s);
       if (stores.length >= MAX_STORES) break;
     }
@@ -144,8 +160,15 @@ export interface LocationsPatchResult {
 /** Apply a PUT body. `stores`, when present, REPLACES the list (the editor
  *  sends the whole table). A row with no id is new and gets one from `makeId`;
  *  a row naming an id that does not exist yet is treated as new too, so a
- *  client can never choose its own ids. */
-export function applyLocationsPatch(before: OrgLocations, body: unknown, makeId: () => string): LocationsPatchResult {
+ *  client can never choose its own ids. A row may only be linked (`orgId`) to
+ *  one of `subdivisionIds` — the tenant's own subdivisions, which the caller
+ *  reads from the database — and each subdivision to one store. */
+export function applyLocationsPatch(
+  before: OrgLocations,
+  body: unknown,
+  makeId: () => string,
+  subdivisionIds: ReadonlySet<string> = new Set(),
+): LocationsPatchResult {
   const next: OrgLocations = { showInTagline: before.showInTagline, stores: before.stores };
   const changed: string[] = [];
   const invalid: string[] = [];
@@ -165,6 +188,7 @@ export function applyLocationsPatch(before: OrgLocations, body: unknown, makeId:
     } else {
       const known = new Set(before.stores.map((s) => s.id));
       const used = new Set<string>();
+      const linked = new Set<string>();
       const stores: StoreLocation[] = [];
       b.stores.forEach((row, i) => {
         const r = (row && typeof row === 'object' ? row : {}) as Record<string, unknown>;
@@ -172,6 +196,15 @@ export function applyLocationsPatch(before: OrgLocations, body: unknown, makeId:
         const id = keepId ? (r.id as string) : makeId();
         const store = coerceStore({ ...r, id });
         if (!store) { invalid.push(`Store ${i + 1} needs a name (plain text, up to ${STORE_NAME_MAX} characters)`); return; }
+        if (r.orgId !== undefined && r.orgId !== null && r.orgId !== '') {
+          if (!store.orgId || !subdivisionIds.has(store.orgId)) {
+            invalid.push(`Store ${i + 1} is linked to a subdivision that is not one of yours`); return;
+          }
+          if (linked.has(store.orgId)) {
+            invalid.push(`Store ${i + 1} is linked to a subdivision another store already has`); return;
+          }
+          linked.add(store.orgId);
+        }
         used.add(id);
         stores.push(store);
       });
@@ -226,4 +259,37 @@ export function geocodeQuery(store: StoreLocation): string | null {
   return [store.address, store.city, [store.state, store.zip].filter(Boolean).join(' ')]
     .filter(Boolean)
     .join(', ');
+}
+
+// ── Subdivisions as stores ──────────────────────────────────────────────────
+
+/** The store linked to subdivision `orgId`, or null. */
+export function storeForOrg(stores: StoreLocation[], orgId: string): StoreLocation | null {
+  return stores.find((s) => s.orgId === orgId) ?? null;
+}
+
+export interface OrgPlace {
+  id: string;
+  name: unknown;
+  address_line1?: unknown;
+  city?: unknown;
+  state?: unknown;
+  zip?: unknown;
+}
+
+/** A subdivision that has not been entered in the store list is still a store
+ *  to the people signed into it: stand one up from its organisation record
+ *  (its name, and whatever address it has on file). Not located — the caller
+ *  places it. Null when the organisation's name is not usable as a label. */
+export function storeFromOrg(org: OrgPlace): StoreLocation | null {
+  const name = typeof org.name === 'string' ? org.name.trim().slice(0, STORE_NAME_MAX).trim() : '';
+  return coerceStore({
+    id: `org-${org.id}`.slice(0, 64),
+    name,
+    address: org.address_line1,
+    city: org.city,
+    state: org.state,
+    zip: org.zip,
+    orgId: org.id,
+  });
 }

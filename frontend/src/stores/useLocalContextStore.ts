@@ -21,12 +21,14 @@ import { getUserLocation } from '../features/retailer/utils/geolocation';
 import {
   coerceLocalContext,
   coerceLocations,
+  coerceSubdivisions,
   defaultLocations,
   nearestStore,
   REFRESH_MS,
   STALE_MS,
   type LocalContext,
   type OrgLocations,
+  type StoreSubdivision,
 } from '../lib/storeLocations';
 
 const cacheKey = (orgId: string, userId: string) => `hvac_localctx_${orgId}_${userId}`;
@@ -66,6 +68,10 @@ interface LocalContextStore {
   locations: OrgLocations;
   locationsLoaded: boolean;
   canEdit: boolean;
+  /** The tenant's subdivisions, for whoever can edit the list. */
+  subdivisions: StoreSubdivision[];
+  /** When this organisation is a subdivision: the parent that owns the list. */
+  managedBy: string | null;
   /** Why "this device's location" could not be used, when it could not. */
   preciseError: string | null;
   refreshing: boolean;
@@ -87,6 +93,8 @@ export const useLocalContextStore = create<LocalContextStore>((set, get) => ({
   locations: defaultLocations(),
   locationsLoaded: false,
   canEdit: false,
+  subdivisions: [],
+  managedBy: null,
   preciseError: null,
   refreshing: false,
 
@@ -149,7 +157,13 @@ export const useLocalContextStore = create<LocalContextStore>((set, get) => ({
       try {
         const res = await api.getLocations();
         if (ids()?.orgId !== who.orgId) return;
-        set({ locations: coerceLocations(res.locations), canEdit: res.canEdit, locationsLoaded: true });
+        set({
+          locations: coerceLocations(res.locations),
+          canEdit: res.canEdit,
+          subdivisions: coerceSubdivisions(res.subdivisions),
+          managedBy: typeof res.managedBy === 'string' && res.managedBy.trim() ? res.managedBy.trim() : null,
+          locationsLoaded: true,
+        });
       } catch {
         /* keep whatever list is already loaded */
       } finally {
@@ -179,6 +193,8 @@ useAuthStore.subscribe(() => {
     locations: defaultLocations(),
     locationsLoaded: false,
     canEdit: false,
+    subdivisions: [],
+    managedBy: null,
     preciseError: null,
   });
   if (ids()) void useLocalContextStore.getState().refresh(true);

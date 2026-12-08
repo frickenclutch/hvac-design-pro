@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { usePreferencesStore, preferenceDefaults, type ThemeMode, type UIDensity, type UnitSystem, type EngineVersion, type MetalFinish, type UserPreferences } from '../stores/usePreferencesStore';
-import { Palette, Ruler, Grid3X3, Monitor, RotateCcw, Accessibility, FileText, Stamp, Upload, Trash2, Image, Building2, User, Save, BadgeCheck, ShieldCheck, Lock, Copy, Check, KeyRound, AlertCircle, Pencil, HardDrive, ChevronDown, ChevronUp, Search, X, ArrowUpDown, GripVertical, Minus, Plus, ListFilter, Tag, Webhook, Bell, MapPin, LocateFixed } from 'lucide-react';
+import { Palette, Ruler, Grid3X3, Monitor, RotateCcw, Accessibility, FileText, Stamp, Upload, Trash2, Image, Building2, User, Save, BadgeCheck, ShieldCheck, Lock, Copy, Check, KeyRound, AlertCircle, Pencil, HardDrive, ChevronDown, ChevronUp, Search, X, ArrowUpDown, GripVertical, Minus, Plus, ListFilter, Tag, Webhook, Bell, MapPin, LocateFixed, Network } from 'lucide-react';
 import { api, type PricingSourceRow } from '../lib/api';
 import A11yPanel from '../components/accessibility/A11yPanel';
 import TotpQr from '../components/TotpQr';
@@ -18,7 +18,8 @@ import { LOGO_UPLOAD_TYPES, MAX_GIF_LOGO_BYTES } from '../lib/logoPixels';
 import { useLogoSrc } from '../lib/useLogoSrc';
 import { useNavLayoutStore } from '../stores/useNavLayoutStore';
 import { useLocalContextStore } from '../stores/useLocalContextStore';
-import { formatStoreLine, type OrgLocations, type StoreLocation } from '../lib/storeLocations';
+import { formatStoreLine, matchDirectoryPlace, type DirectoryPlace, type OrgLocations, type StoreLocation, type StoreSubdivision } from '../lib/storeLocations';
+import { PREFERRED_RETAILERS } from '../features/retailer/data/retailers';
 import { getUserLocation } from '../features/retailer/utils/geolocation';
 import { effectiveRail, resolveSidebar, defaultNavLayout, NAV_LABEL_MAX, PINNED_NAV_ID, type ResolvedNavItem, type RailName, type RailMode } from '../lib/navLayout';
 
@@ -1884,15 +1885,38 @@ interface StoreRow {
   zip: string;
   lat: string;
   lng: string;
+  /** The subdivision this store is ('' = none). */
+  orgId: string;
 }
 
 const MAX_STORE_ROWS = 200;
 let storeRowSeq = 0;
-const newStoreRow = (): StoreRow => ({ key: `new-${++storeRowSeq}`, number: '', name: '', address: '', city: '', state: '', zip: '', lat: '', lng: '' });
+const newStoreRow = (): StoreRow => ({ key: `new-${++storeRowSeq}`, number: '', name: '', address: '', city: '', state: '', zip: '', lat: '', lng: '', orgId: '' });
 const toStoreRow = (s: StoreLocation): StoreRow => ({
   key: s.id, id: s.id, number: s.number ?? '', name: s.name, address: s.address ?? '', city: s.city ?? '',
   state: s.state ?? '', zip: s.zip ?? '', lat: s.lat === null ? '' : String(s.lat), lng: s.lng === null ? '' : String(s.lng),
+  orgId: s.orgId ?? '',
 });
+
+/** The branch directory the retailer finder already carries — an address to
+ *  copy from when a subdivision is plainly one of those branches. */
+const BRANCH_DIRECTORY: DirectoryPlace[] = PREFERRED_RETAILERS.map((r) => ({
+  name: r.name, address: r.address.line1, city: r.address.city, state: r.address.state, zip: r.address.zip,
+  lat: r.coordinates.lat, lng: r.coordinates.lng,
+}));
+
+/** A new store row for a subdivision: its own address when it has one on
+ *  file, else the matching branch-directory entry, else just its name. */
+function storeRowForSubdivision(sub: StoreSubdivision): StoreRow {
+  const row = { ...newStoreRow(), name: sub.name.slice(0, 60), orgId: sub.id };
+  if (sub.address || sub.zip || (sub.city && sub.state)) {
+    return { ...row, address: sub.address ?? '', city: sub.city ?? '', state: sub.state ?? '', zip: sub.zip ?? '' };
+  }
+  const found = matchDirectoryPlace(sub.name, BRANCH_DIRECTORY);
+  return found
+    ? { ...row, address: found.address, city: found.city, state: found.state, zip: found.zip, lat: String(found.lat), lng: String(found.lng) }
+    : row;
+}
 
 /** '' → null (look it up); a number in range → that number; anything else → NaN. */
 function parseCoord(v: string, limit: number): number | null {
@@ -1905,6 +1929,8 @@ function parseCoord(v: string, limit: number): number | null {
 function StoreLocationsSection({ orgName }: { orgName?: string }) {
   const loadLocations = useLocalContextStore((s) => s.loadLocations);
   const adoptLocations = useLocalContextStore((s) => s.adoptLocations);
+  const subdivisions = useLocalContextStore((s) => s.subdivisions);
+  const managedBy = useLocalContextStore((s) => s.managedBy);
   const whiteLabel = useBrandingStore((s) => s.branding.whiteLabel);
 
   const [rows, setRows] = useState<StoreRow[]>([]);
@@ -1943,6 +1969,14 @@ function StoreLocationsSection({ orgName }: { orgName?: string }) {
     }
   };
 
+  // Subdivisions that are not a store in the table yet.
+  const unlisted = subdivisions.filter((sub) => !rows.some((r) => r.orgId === sub.id));
+  const addSubdivisions = () =>
+    setRows((rs) => [
+      ...rs,
+      ...subdivisions.filter((sub) => !rs.some((r) => r.orgId === sub.id)).map(storeRowForSubdivision),
+    ].slice(0, MAX_STORE_ROWS));
+
   const save = async () => {
     const stores = [];
     for (const [i, r] of rows.entries()) {
@@ -1964,6 +1998,7 @@ function StoreLocationsSection({ orgName }: { orgName?: string }) {
         zip: r.zip.trim() || null,
         lat,
         lng,
+        orgId: r.orgId || null,
       });
     }
     setSaving(true);
@@ -1983,14 +2018,47 @@ function StoreLocationsSection({ orgName }: { orgName?: string }) {
     }
   };
 
+  // A subdivision reads its parent's list; only the parent edits it.
+  if (managedBy) {
+    return (
+      <Section icon={<MapPin className="w-5 h-5 text-emerald-400" />} title="Store Locations">
+        <p className="text-sm text-slate-300">
+          {orgName || 'This organisation'} is a subdivision of {managedBy}, which keeps the store list for the whole group.
+        </p>
+        <p className="text-xs text-slate-500 mt-2">
+          Everyone signed into {orgName || 'this subdivision'} is shown as being at this store, with the weather for it.
+          To change its store number or address, ask an admin at {managedBy}.
+        </p>
+      </Section>
+    );
+  }
+
   return (
     <Section icon={<MapPin className="w-5 h-5 text-emerald-400" />} title="Store Locations">
       <p className="text-xs text-slate-500 mb-4">
-        List {orgName || 'your organisation'}’s stores. Each member is matched to the store nearest them, and the weather
-        orb beside your name shows the weather there. The match uses their network’s location, with no prompt; from the
-        orb a member can pick their store themselves, or use their device’s location instead. Member locations are
-        never stored.
+        List {orgName || 'your organisation'}’s stores. A store can be one of your subdivisions: everyone signed into that
+        subdivision is at that store, and the weather orb beside your name shows the weather there. People signed into{' '}
+        {orgName || 'the main organisation'} itself get the store nearest its address on file. From the orb a member can
+        pick a different store, or use their device’s location instead. Member locations are never stored.
       </p>
+
+      {unlisted.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 mb-5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
+          <Network className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden />
+          <p className="text-sm text-slate-200 flex-1 min-w-[12rem]">
+            {unlisted.length === 1
+              ? `Your subdivision “${unlisted[0].name}” isn’t a store yet.`
+              : `${unlisted.length} of your subdivisions aren’t stores yet.`}
+            <span className="block text-[11px] text-slate-400 mt-0.5">
+              Adding them fills in any address already on file. Check each one, then save.
+            </span>
+          </p>
+          <button onClick={addSubdivisions} disabled={rows.length >= MAX_STORE_ROWS}
+            className="flex items-center gap-2 bg-emerald-500/10 text-emerald-400 px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-emerald-500/20 border border-emerald-500/30 transition-all disabled:opacity-50 min-h-[44px]">
+            <Plus className="w-4 h-4" /> {unlisted.length === 1 ? 'Add it as a store' : 'Add them as stores'}
+          </button>
+        </div>
+      )}
 
       <div className="flex items-start gap-3 mb-5">
         <input
@@ -2018,7 +2086,8 @@ function StoreLocationsSection({ orgName }: { orgName?: string }) {
         )}
         {rows.map((r, i) => {
           const located = r.lat.trim() !== '' && r.lng.trim() !== '';
-          const canLookUp = !!r.address.trim() && (!!r.zip.trim() || (!!r.city.trim() && !!r.state.trim()));
+          const canLookUp = !!r.zip.trim() || (!!r.address.trim() && !!r.city.trim() && !!r.state.trim());
+          const linkable = subdivisions.filter((sub) => sub.id === r.orgId || !rows.some((x) => x.orgId === sub.id));
           const title = r.name.trim() ? formatStoreLine({ number: r.number.trim() || null, name: r.name.trim() }) : `Store ${i + 1}`;
           return (
             <fieldset key={r.key} className="rounded-xl border border-slate-700/60 bg-slate-900/40 p-4">
@@ -2043,6 +2112,20 @@ function StoreLocationsSection({ orgName }: { orgName?: string }) {
                 <div className="col-span-1 sm:col-span-4">
                   <ProfileInput label="Name" value={r.name} onChange={(v) => patchRow(r.key, { name: v.slice(0, 60) })} placeholder="Ogdensburg" />
                 </div>
+                {subdivisions.length > 0 && (
+                  <div className="col-span-2 sm:col-span-6">
+                    <label htmlFor={`store-sub-${r.key}`} className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Subdivision</label>
+                    <select
+                      id={`store-sub-${r.key}`}
+                      value={r.orgId}
+                      onChange={(e) => patchRow(r.key, { orgId: e.target.value })}
+                      className="w-full bg-slate-900/80 border border-slate-700/50 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 min-h-[44px]"
+                    >
+                      <option value="">Not a subdivision</option>
+                      {linkable.map((sub) => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
+                    </select>
+                  </div>
+                )}
                 <div className="col-span-2 sm:col-span-6">
                   <ProfileInput label="Street address" value={r.address} onChange={(v) => patchAddress(r.key, { address: v.slice(0, 120) })} placeholder="123 Main St" />
                 </div>
@@ -2074,9 +2157,10 @@ function StoreLocationsSection({ orgName }: { orgName?: string }) {
       </div>
 
       <p className="text-[11px] text-slate-500 mt-3">
-        Leave the coordinates blank and the street address is looked up with the US Census Bureau’s geocoder when you
-        save. If an address can’t be found (rural routes sometimes can’t), enter the coordinates, or stand in the store
-        and use “I’m at this store”. Weather comes from the US National Weather Service, so it covers US locations.
+        Leave the coordinates blank and the address is looked up with the US Census Bureau when you save: the street
+        address if it can be found, otherwise the centre of the ZIP code. If neither works, enter the coordinates, or
+        stand in the store and use “I’m at this store”. Weather comes from the US National Weather Service, so it
+        covers US locations.
       </p>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
