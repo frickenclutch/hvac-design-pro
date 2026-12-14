@@ -442,6 +442,24 @@ orgRoutes.get('/team', async (c) => {
      ORDER BY created_at ASC`
   ).bind(user.orgId).all();
 
+  // Employees who signed in under one of this org's subdivisions. Each
+  // subdivision is its own org, so they never match `org_id = ?` above, and
+  // the parent's roster used to look empty while its branches were staffed.
+  // Read-only here: role changes and deactivation stay with each
+  // subdivision's own admins (every mutation below is bound to the session
+  // org). Scope: only DIRECT children of the session org — the tree is
+  // single-level, so a subdivision caller matches nothing and never sees
+  // its siblings or its parent's other branches.
+  const { results: subdivisionMembers } = await db.prepare(
+    `SELECT u.id, u.email, u.first_name, u.last_name, u.role,
+            u.is_verified, u.is_permit_authority, u.last_seen_at, u.created_at, u.status,
+            o.id AS org_id, o.name AS org_name
+     FROM users u
+     JOIN organisations o ON o.id = u.org_id
+     WHERE o.parent_org_id = ?
+     ORDER BY o.name ASC, u.created_at ASC`
+  ).bind(user.orgId).all();
+
   // token lets the TeamPage "Copy redemption link" button build a working
   // /onboarding?invite=<token> URL. It is a BEARER CREDENTIAL: redeeming it
   // creates an account with the invite's role. This route is open to every
@@ -471,6 +489,7 @@ orgRoutes.get('/team', async (c) => {
 
   return c.json({
     members,
+    subdivisionMembers,
     invites,
     domain: {
       claimed: org?.claimed_domain ?? null,
