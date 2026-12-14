@@ -59,6 +59,9 @@ interface Invite {
 
 type Subdivision = Awaited<ReturnType<typeof api.teamSubdivisions>>['subdivisions'][number];
 
+/** A member of one of this org's subdivisions — read-only on this page. */
+type SubdivisionMember = Member & { org_id: string; org_name: string };
+
 const ROLES: Role[] = ['admin', 'engineer', 'tech', 'viewer'];
 
 // A left-rail category — one card group per row. Mirrors the Settings
@@ -78,6 +81,7 @@ export default function TeamPage() {
   const orgName = useAuthStore((s) => s.organisation?.name);
 
   const [members, setMembers] = useState<Member[]>([]);
+  const [subdivisionMembers, setSubdivisionMembers] = useState<SubdivisionMember[]>([]);
   const [invites, setInvites] = useState<Invite[]>([]);
   const [domain, setDomain] = useState<{ claimed: string | null; verifiedAt: string | null }>({ claimed: null, verifiedAt: null });
   const [subdivisions, setSubdivisions] = useState<Subdivision[]>([]);
@@ -148,6 +152,7 @@ export default function TeamPage() {
         api.teamSubdivisions().catch(() => null), // tolerate pre-migration worker
       ]);
       setMembers(data.members);
+      setSubdivisionMembers(data.subdivisionMembers ?? []);
       setInvites(data.invites);
       setDomain(data.domain);
       if (subs) {
@@ -190,6 +195,7 @@ export default function TeamPage() {
       node: (
         <MembersCard
           members={members}
+          subdivisionMembers={subdivisionMembers}
           sessionUserId={sessionUser?.id ?? null}
           isAdmin={isAdmin}
           loading={loading}
@@ -1135,8 +1141,8 @@ function PendingInvitesCard({ invites, isAdmin, onRevoke, onCopy }: { invites: I
   );
 }
 
-function MembersCard({ members, sessionUserId, isAdmin, loading, onRefresh, onSetRole, onSetAuthority, onRemove, onReactivate, onViewActivity }: {
-  members: Member[]; sessionUserId: string | null; isAdmin: boolean; loading: boolean;
+function MembersCard({ members, subdivisionMembers, sessionUserId, isAdmin, loading, onRefresh, onSetRole, onSetAuthority, onRemove, onReactivate, onViewActivity }: {
+  members: Member[]; subdivisionMembers: SubdivisionMember[]; sessionUserId: string | null; isAdmin: boolean; loading: boolean;
   onRefresh: () => void;
   onSetRole: (userId: string, role: Role) => void;
   onSetAuthority: (userId: string, isAuthority: boolean) => void;
@@ -1147,7 +1153,12 @@ function MembersCard({ members, sessionUserId, isAdmin, loading, onRefresh, onSe
   return (
     <Section
       icon={<Shield className="w-4 h-4" />}
-      title={`Members (${members.length})`}
+      title={subdivisionMembers.length > 0
+        ? `Members (${members.length + subdivisionMembers.length})`
+        : `Members (${members.length})`}
+      subtitle={subdivisionMembers.length > 0
+        ? `${members.length} in this workspace · ${subdivisionMembers.length} across subdivisions`
+        : undefined}
       action={
         <button
           onClick={onRefresh}
@@ -1267,6 +1278,65 @@ function MembersCard({ members, sessionUserId, isAdmin, loading, onRefresh, onSe
           </table>
         </div>
       )}
+      {subdivisionMembers.length > 0 && <SubdivisionMembersTable members={subdivisionMembers} />}
     </Section>
+  );
+}
+
+// Employees who signed in under one of this org's subdivisions. Each
+// subdivision is its own workspace, so its people are managed by its own
+// admins — here they are listed (grouped by branch) but not editable.
+function SubdivisionMembersTable({ members }: { members: SubdivisionMember[] }) {
+  return (
+    <div className="mt-5">
+      <div className="flex items-center gap-2 mb-2">
+        <Building2 className="w-3.5 h-3.5 text-slate-500" />
+        <h4 className="text-[11px] uppercase tracking-wider font-bold text-slate-400">
+          In subdivisions ({members.length})
+        </h4>
+      </div>
+      <div className="overflow-x-auto rounded-xl border border-slate-800/60">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-900/50 border-b border-slate-800/60">
+            <tr className="text-left text-[10px] uppercase tracking-wider text-slate-500">
+              <th className="px-3 py-2 font-bold">Name</th>
+              <th className="px-3 py-2 font-bold">Email</th>
+              <th className="px-3 py-2 font-bold">Subdivision</th>
+              <th className="px-3 py-2 font-bold">Role</th>
+              <th className="px-3 py-2 font-bold">Last seen</th>
+            </tr>
+          </thead>
+          <tbody>
+            {members.map((m) => {
+              const isDeactivated = m.status === 'deactivated';
+              return (
+                <tr key={m.id} className={`border-t border-slate-800/40 ${isDeactivated ? 'opacity-50' : ''}`}>
+                  <td className="px-3 py-2 font-semibold text-white">
+                    <span>{[m.first_name, m.last_name].filter(Boolean).join(' ') || <span className="text-slate-500 italic">Unnamed</span>}</span>
+                    {!m.is_verified && <span className="ml-2 text-[10px] uppercase tracking-wider text-amber-400 font-bold">pending</span>}
+                    {isDeactivated && <span className="ml-2 text-[10px] uppercase tracking-wider text-red-400 font-bold">deactivated</span>}
+                  </td>
+                  <td className="px-3 py-2 text-slate-400 font-mono">{m.email}</td>
+                  <td className="px-3 py-2 text-slate-300 text-xs font-bold">{m.org_name}</td>
+                  <td className="px-3 py-2">
+                    <span className="inline-flex items-center gap-1 text-xs text-slate-300">
+                      {m.role === 'admin' && <Crown className="w-3 h-3 text-amber-400" />}
+                      {m.role}
+                    </span>
+                    {m.is_permit_authority ? <span className="ml-2"><AuthorityBadge variant="compact" /></span> : null}
+                  </td>
+                  <td className="px-3 py-2 text-slate-500 text-xs">
+                    {m.last_seen_at ? new Date(m.last_seen_at).toLocaleDateString() : '—'}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-[11px] text-slate-500 mt-2">
+        Each subdivision manages its own people — role changes and deactivation are made by that subdivision's admins.
+      </p>
+    </div>
   );
 }

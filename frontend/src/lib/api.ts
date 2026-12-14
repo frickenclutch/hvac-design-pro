@@ -1323,6 +1323,18 @@ class ApiClient {
         created_at: string;
         status?: 'active' | 'deactivated';
       }>;
+      /** Employees of this org's direct subdivisions (read-only roster).
+       *  Optional: absent from a worker that predates it. */
+      subdivisionMembers?: Array<{
+        id: string; email: string;
+        first_name: string | null; last_name: string | null;
+        role: 'admin' | 'engineer' | 'tech' | 'viewer';
+        is_verified: number; is_permit_authority?: number;
+        last_seen_at: string | null;
+        created_at: string;
+        status?: 'active' | 'deactivated';
+        org_id: string; org_name: string;
+      }>;
       invites: Array<{
         id: string; invited_email: string; invited_role: string;
         status: string; invited_by: string;
